@@ -19,7 +19,9 @@ host() {
       sim/main.cpp sim/hal_host.cpp $COMMON
   g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -o build/test_core \
       tests/test_core.cpp $SRC/eval.cpp $SRC/textwrap.cpp $SRC/canvas.cpp $SRC/jsoncap.cpp
-  echo "host build ok: build/sim, build/test_core"
+  g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -o build/test_corpus \
+      tests/test_corpus.cpp $SRC/eval.cpp
+  echo "host build ok: build/sim, build/test_core, build/test_corpus"
 }
 
 fuzz() {

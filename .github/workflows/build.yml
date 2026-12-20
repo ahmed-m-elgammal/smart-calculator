@@ -23,6 +23,8 @@ jobs:
         run: ./tools/build.sh host
       - name: Unit tests
         run: ./build/test_core
+      - name: Accuracy corpus (75 known values)
+        run: ./build/test_corpus
       - name: Fuzz the state machine
         run: |
           ./tools/build.sh fuzz

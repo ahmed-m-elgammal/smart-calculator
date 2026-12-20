@@ -58,6 +58,16 @@ void apply(App& app, char* line) {
     snprintf(cfg.otaUrl, sizeof(cfg.otaUrl), "%s", value);
   } else if (!strcmp(key, "otapass")) {
     snprintf(cfg.otaPass, sizeof(cfg.otaPass), "%s", value);
+  } else if (!strcmp(key, "pin")) {
+    bool digits = value[0] != '\0';
+    for (const char* q = value; *q; ++q) {
+      if (*q < '0' || *q > '9') digits = false;
+    }
+    if (!digits) {
+      Serial.println("pin must be 1-9 digits");
+      return;
+    }
+    snprintf(cfg.pin, sizeof(cfg.pin), "%s", value);
   } else {
     changed = false;
     Serial.printf("unknown setting '%s'\n", key);
@@ -80,6 +90,7 @@ void show(App& app) {
   Serial.printf("wifi      %s  ssid=%s\n", plat_wifi_status(), c.wifiSsid);
   Serial.printf("ota url   %s\n", c.otaUrl[0] ? c.otaUrl : "(unset)");
   Serial.printf("ota pass  %s\n", c.otaPass[0] ? "set" : "unset");
+  Serial.printf("pin       %u digits\n", (unsigned)strlen(c.pin));
 }
 
 void help() {
@@ -88,6 +99,7 @@ void help() {
   Serial.println("mtok=<n>  temp=<0-9>  sys=<system prompt>");
   Serial.println("ssid=<wifi>  pass=<wifi password>   (reboot after changing wifi)");
   Serial.println("otaurl=<https://.../manifest.json>  otapass=<local ota password>");
+  Serial.println("pin=<digits>   (unlocks the hidden mode; never shown on screen)");
   Serial.println("show | wifi | reboot | ota | otacheck");
 }
 

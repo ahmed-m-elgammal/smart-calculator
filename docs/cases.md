@@ -43,6 +43,10 @@ Keys: `AC` clears to home, `=` retries or sends, `↑`/`↓` page, `MODE` settin
 | Ask screen, empty prompt, `=` | stays on Ask | nothing is sent | `test_app_fuzz` |
 | Ask screen, 200-character prompt | prompt scrolls, last 39 columns visible | typing continues | `test_app_fuzz`, `tests/test_core` wrap cases |
 | Settings, `←`/`→` on a row | value cycles in place, `=` saves | — | frame `settings.png` |
+| PIN typed on the calculator face | digits, exactly as ordinary input | `=` opens the hidden mode, display cleared | `test_corpus` + fuzz; frame `home-calc.png` |
+| Wrong PIN | the number, then its value | ordinary evaluation | `test_corpus` |
+| `AC` inside the hidden mode | calculator face, everything cleared | — | `test_app_fuzz` |
+| Settings | only reachable with a long `MODE` press inside the hidden mode | — | frame `settings.png` |
 | Key matrix unreadable (bad wiring) | `KEY TEST` screen prints row/col per press | `AC` exits | frame from `gallery: screen wiring`; `docs/hardware.md` |
 
 ## How to reproduce a row

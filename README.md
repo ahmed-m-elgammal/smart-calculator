@@ -88,6 +88,30 @@ show
 `key=`, `model=`, `provider=` and `base=` take effect on the next question. The
 UI does not change with the provider.
 
+## The calculator face, and the hidden mode
+
+Out of the box it is a scientific calculator and nothing more: precedence,
+DEG/RAD/GRA, trig and inverse trig, log and ln, roots and powers, percent, a
+10-digit mantissa with scientific notation past `1E+10`, and errors that say so
+instead of showing a wrong number. No key, icon or hint mentions anything else.
+
+The hidden mode is opened by typing the PIN on the keypad and pressing `=`. The
+digits look like ordinary input because they are; a wrong code is just a number.
+Default `123456`, changeable over serial with `pin=` and never shown on screen.
+`AC` closes it and clears everything it held. Details in `docs/calculator.md`.
+
+Accuracy is a test, not a claim: `tests/test_corpus.cpp` holds 75 known values
+covering every function, the display rounding boundary, and the error cases, and
+CI runs it on every push.
+
+## Updating it without a cable
+
+Two slots on the flash, so an update writes the one that is not running. Push
+from a laptop on the same wifi, or let the device pull a manifest from a GitHub
+Release. A boot guard counts starts and goes back to the previous image if a new
+one never comes up healthy. `docs/ota.md` has the release recipe and the
+recovery steps.
+
 ## The four gates
 
 | Gate | How it is measured | Result |
@@ -96,6 +120,15 @@ UI does not change with the provider.
 | Accuracy | answer text is wrapped and paged, never clipped; `max_tokens` stops are labelled | 39-column wrap, 9 rows per page, `[stopped at max_tokens]` on the page and in red on the hint bar |
 | Logic | keys, screens, WiFi loss, 401/429/5xx, empty and malformed replies | every path has a screen and a next action; see `docs/testing.md` |
 | UI | rendered frames inspected at 3x | `build/frames/*.png` after `tools/frames.sh` |
+
+The performance numbers are enforced: `tools/perf_budget.sh` runs the benchmark
+against `perf/budget.txt` and fails CI when a number crosses it. Current
+measurements against budget: keystroke frame 2,673 B / 0.53 ms (budget 3,500 B /
+0.80 ms), worst-case repaint 49,650 B / 9.93 ms (budget 55,000 B / 11.0 ms),
+host render 107 us (budget 150 us), firmware 1,216,576 B of a 1,966,080 B slot.
+
+Every state the device can reach, what the screen shows and what the next key
+does is in `docs/cases.md`, with the unexercised rows marked as gaps.
 
 Numbers marked "on this host" come from the desktop build; the firmware also
 prints real `bytes/frame` over serial on the device.

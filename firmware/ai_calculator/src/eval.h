@@ -20,7 +20,7 @@ struct EvalResult {
 };
 
 // Angle mode affects sin/cos/tan and their inverses.
-enum class AngleMode { kDeg, kRad };
+enum class AngleMode { kDeg, kRad, kGrad };
 
 EvalResult evaluate(const char* expr, AngleMode mode);
 

@@ -88,7 +88,19 @@ void App::setScreen(Screen s) {
   dirty_ = true;
 }
 
-void App::gotoHome() { setScreen(Screen::kHome); }
+void App::gotoHome() {
+  // Nothing from the hidden mode survives: no prompt, no answer, no page.
+  promptLen_ = 0;
+  prompt_[0] = '\0';
+  lines_.count = 0;
+  page_ = 0;
+  pages_ = 0;
+  exprLen_ = 0;
+  expr_[0] = '\0';
+  hasResult_ = false;
+  resultIsError_ = false;
+  setScreen(Screen::kHome);
+}
 
 void App::appendExpr(const char* s) {
   int n = (int)strlen(s);
@@ -164,6 +176,19 @@ void App::handleHome(Key k, bool longPress) {
       dirty_ = true;
       break;
     case Key::kEq: {
+      // Typed on the keypad, the PIN looks like ordinary input: the digits are
+      // already on the display. Pressing = with it opens the hidden mode and
+      // leaves nothing behind.
+      if (cfg_.pin[0] && exprLen_ > 0 && !strcmp(expr_, cfg_.pin)) {
+        exprLen_ = 0;
+        expr_[0] = '\0';
+        hasResult_ = false;
+        resultIsError_ = false;
+        promptLen_ = 0;
+        prompt_[0] = '\0';
+        setScreen(Screen::kAsk);
+        break;
+      }
       EvalResult r = evaluate(expr_, angle_);
       if (r.ok) {
         formatNumber(r.value, result_, sizeof(result_));
@@ -177,29 +202,14 @@ void App::handleHome(Key k, bool longPress) {
       break;
     }
     case Key::kAI:
-      setScreen(Screen::kAsk);
+      // No visible meaning on the calculator face. It does nothing here.
       break;
     case Key::kMode:
-      if (longPress) {
-        angle_ = (angle_ == AngleMode::kDeg) ? AngleMode::kRad : AngleMode::kDeg;
-        dirty_ = true;
-      } else {
-        setScreen(Screen::kSettings);
-      }
-      break;
-    case Key::kUp:
-      if (hasResult_ && exprLen_ > 0) {
-        snprintf(prompt_, sizeof(prompt_), "Explain: %s = %s", expr_, result_);
-        promptLen_ = (int)strlen(prompt_);
-        sendPrompt(prompt_);
-      }
-      break;
-    case Key::kDown:
-      if (hasResult_) {
-        snprintf(prompt_, sizeof(prompt_), "Check this: %s = %s. One short line.", expr_, result_);
-        promptLen_ = (int)strlen(prompt_);
-        sendPrompt(prompt_);
-      }
+      // Cycles the angle unit, the way the real MODE key does.
+      angle_ = (angle_ == AngleMode::kDeg)
+                   ? AngleMode::kRad
+                   : (angle_ == AngleMode::kRad ? AngleMode::kGrad : AngleMode::kDeg);
+      dirty_ = true;
       break;
     default:
       break;
@@ -237,10 +247,9 @@ void App::typeChar(Key k) {
 }
 
 void App::handleAsk(Key k, bool longPress) {
-  (void)longPress;
   switch (k) {
     case Key::kAC:
-      setScreen(Screen::kHome);
+      gotoHome();  // clears everything the hidden mode held
       break;
     case Key::kDel:
       if (promptLen_ > 0) {
@@ -253,8 +262,13 @@ void App::handleAsk(Key k, bool longPress) {
       sendPrompt(nullptr);
       break;
     case Key::kMode:
-      shift_ = !shift_;
-      dirty_ = true;
+      // Settings only exist inside the hidden mode; a long press gets there.
+      if (longPress) {
+        setScreen(Screen::kSettings);
+      } else {
+        shift_ = !shift_;
+        dirty_ = true;
+      }
       break;
     case Key::kRight:
       presetIndex_ = (presetIndex_ + 1) % 6;
@@ -495,7 +509,9 @@ void App::drawHome(Canvas& c) {
 
   int y = kBodyTop + 46;
   c.hline(3, y, kWidth - 6, theme::kRule);
-  c.text(4, y + 3, angle_ == AngleMode::kDeg ? "DEG" : "RAD", 1, theme::kInkDim);
+  c.text(4, y + 3,
+         angle_ == AngleMode::kDeg ? "DEG" : (angle_ == AngleMode::kRad ? "RAD" : "GRA"), 1,
+         theme::kInkDim);
   // A real calculator shows nothing here but the memory flag. No hint that
   // anything else exists.
   if (memSet_) c.text(40, y + 3, "M", 1, theme::kInk);
@@ -505,7 +521,8 @@ void App::drawHome(Canvas& c) {
     if (lastA2_[0]) c.text(4, y + 25, lastA2_, 1, theme::kRule);
   }
 
-  drawHint(c, "MODE set", "AC clear", theme::kInkDim);
+  // Nothing in the hint bar: a real calculator does not advertise itself.
+  drawHint(c, "", "", theme::kInkDim);
 }
 
 void App::drawAsk(Canvas& c) {

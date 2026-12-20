@@ -40,6 +40,16 @@ int main(int argc, char** argv) {
       app.render(canvas);
       plat_display_flush(canvas);
     }
+    // Every so often type the PIN, so the hidden screens are fuzzed too.
+    if (i % 701 == 0) {
+      app.setScreen(Screen::kHome);
+      const Key pin[] = {Key::k1, Key::k2, Key::k3, Key::k4, Key::k5, Key::k6, Key::kEq};
+      for (Key pk : pin) {
+        app.onKey(KeyEvent{pk, false});
+        app.tick(simNow());
+        app.render(canvas);
+      }
+    }
     // Every so often flip the world around it: WiFi drops, the provider rate
     // limits, and the answer comes back truncated.
     if (i % 977 == 0) simSetWifi((rand() % 4) != 0);

@@ -24,6 +24,7 @@ void configDefaults(DeviceConfig* cfg) {
            "at most 60 words, no preamble.");
   cfg->otaUrl[0] = '\0';
   cfg->otaPass[0] = '\0';
+  snprintf(cfg->pin, sizeof(cfg->pin), "123456");
   cfg->maxTokens = 512;
   cfg->temperature10 = 2;
 #ifdef ARDUINO
@@ -62,6 +63,8 @@ bool configLoad(DeviceConfig* cfg) {
   if (v.length()) snprintf(cfg->otaUrl, sizeof(cfg->otaUrl), "%s", v.c_str());
   v = prefs.getString("otapass", "");
   if (v.length()) snprintf(cfg->otaPass, sizeof(cfg->otaPass), "%s", v.c_str());
+  v = prefs.getString("pin", "");
+  if (v.length()) snprintf(cfg->pin, sizeof(cfg->pin), "%s", v.c_str());
   prefs.end();
 
   // First boot: fall back to whatever secrets.h was compiled with.
@@ -87,6 +90,7 @@ bool configSave(const DeviceConfig& cfg) {
   prefs.putString("pass", cfg.wifiPass);
   prefs.putString("otaurl", cfg.otaUrl);
   prefs.putString("otapass", cfg.otaPass);
+  prefs.putString("pin", cfg.pin);
   prefs.end();
   return true;
 }
@@ -119,6 +123,7 @@ bool configLoad(DeviceConfig* cfg) {
     else if (!strcmp(k, "pass")) snprintf(cfg->wifiPass, sizeof(cfg->wifiPass), "%s", v);
     else if (!strcmp(k, "otaurl")) snprintf(cfg->otaUrl, sizeof(cfg->otaUrl), "%s", v);
     else if (!strcmp(k, "otapass")) snprintf(cfg->otaPass, sizeof(cfg->otaPass), "%s", v);
+    else if (!strcmp(k, "pin")) snprintf(cfg->pin, sizeof(cfg->pin), "%s", v);
   }
   fclose(f);
   return true;
@@ -128,10 +133,10 @@ bool configSave(const DeviceConfig& cfg) {
   FILE* f = fopen(kPath, "w");
   if (!f) return false;
   fprintf(f, "provider=%s\nmodel=%s\nkey=%s\nbase=%s\nmtok=%u\ntemp=%u\nssid=%s\npass=%s\nsys=%s\n"
-             "otaurl=%s\notapass=%s\n",
+             "otaurl=%s\notapass=%s\npin=%s\n",
           cfg.provider, cfg.model, cfg.apiKey, cfg.baseUrl, (unsigned)cfg.maxTokens,
           (unsigned)cfg.temperature10, cfg.wifiSsid, cfg.wifiPass, cfg.systemPrompt,
-          cfg.otaUrl, cfg.otaPass);
+          cfg.otaUrl, cfg.otaPass, cfg.pin);
   fclose(f);
   return true;
 }

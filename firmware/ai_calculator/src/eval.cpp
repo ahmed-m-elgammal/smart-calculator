@@ -36,8 +36,16 @@ bool match(Ctx& c, char ch) {
 
 double parseExpr(Ctx& c);
 
-double toRad(double v, AngleMode m) { return m == AngleMode::kDeg ? v * kPi / 180.0 : v; }
-double fromRad(double v, AngleMode m) { return m == AngleMode::kDeg ? v * 180.0 / kPi : v; }
+double toRad(double v, AngleMode m) {
+  if (m == AngleMode::kDeg) return v * kPi / 180.0;
+  if (m == AngleMode::kGrad) return v * kPi / 200.0;
+  return v;
+}
+double fromRad(double v, AngleMode m) {
+  if (m == AngleMode::kDeg) return v * 180.0 / kPi;
+  if (m == AngleMode::kGrad) return v * 200.0 / kPi;
+  return v;
+}
 
 double applyFunc(const char* name, int nameLen, double x, Ctx& c) {
   char buf[12];
@@ -167,10 +175,8 @@ double parseUnary(Ctx& c) {
     ++c.p;
     return -parseUnary(c);
   }
-  if (*c.p == '+') {
-    ++c.p;
-    return parseUnary(c);
-  }
+  // No unary plus: the real device rejects "1++2" and "+5" with Syntax ERROR,
+  // and a stray plus is almost always a double key press.
   return parsePower(c);
 }
 
