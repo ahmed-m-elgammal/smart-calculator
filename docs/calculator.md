@@ -75,6 +75,18 @@ A wrong result fails the build. `tests/test_core.cpp` adds 78 assertions on the
 portable layer, and the fuzz target runs 20,000 random key sequences under
 AddressSanitizer with the hidden mode being unlocked along the way.
 
+## What the face does not show
+
+Two things were removed because they gave the device away, and both are worth
+knowing if you change the drawing code:
+
+- No answer text on the home screen. After a question, the last answer used to
+  echo its first two lines under the mode indicator. It does not any more, and
+  leaving the hidden mode clears the buffers.
+- No slashed zero. The public-domain 8x8 font draws 0 with a diagonal, which at
+  the result size reads as a logo rather than a digit. The glyph is now a plain
+  rounded zero, as on the real device.
+
 ## Gaps, stated plainly
 
 These are on the keypad of a real fx-991EX and not implemented yet:
