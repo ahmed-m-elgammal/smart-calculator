@@ -89,10 +89,10 @@ from the baked `arabic_font` table.
 
 | | Latin | Arabic |
 |---|---|---|
-| Face | 6x8, 2x (12x16) | Noto Sans Arabic UI Bold, 19 px, 141 glyphs, 3,531 B |
-| Line box | 16 px | 20 px |
-| Rows per page | 9 | 4 |
-| Chars per line (measured) | ~39 | ~25 |
+| Face | 6x8, 2x (12x16) | Noto Sans Arabic Medium, 21 px, 142 glyphs, 3,871 B |
+| Line box | 16 px | 25 px |
+| Rows per page | 9 | 3 |
+| Chars per line (measured) | ~39 | ~30 |
 
 Why this face and this size: the first bake used Amiri, a book naskh, at 15 px. Its
 hairlines fall between pixels on a one-bit panel, so the letters came out as fragments
@@ -125,6 +125,27 @@ missing and a gap where the bracket pair should be. Frame: `docs/images/answer-a
 Brackets are mirrored in the right-to-left run (UAX #9 rule L4), so a pair still encloses
 its contents once the line is flipped. The Arabic test that asserted the unmirrored order
 was pinning the old behaviour and was corrected with the fix.
+
+### Long answers
+
+The model caps an answer at `kMaxAnswer` (4096 bytes, about 2048 Arabic code points). The
+layout holds 96 lines of 2048 code points, which is more than that, so a full answer always
+fits. Measured on a 1470-character answer: 47 lines, 16 pages, page 1 through page 16, with
+the last sentence intact on the final page. `docs/images/arabic-long-proof.png` shows the
+before and after, `docs/images/arabic-clarity.png` shows the two sizes.
+
+Two defects stood between the feature and a long answer, and both failed in silence:
+
+- The run splitter kept its runs in a table of 64. An Arabic paragraph is two runs per word,
+  so everything past about thirty words was dropped: a 1470-character answer laid out as 6
+  lines and the panel said nothing. The splitter now walks the string from its end and needs
+  no table, so there is no cap on direction changes.
+- The paragraph buffer was filled and then quietly ignored. It is now flushed into the
+  shaper before it fills.
+
+What is left is honest: if an answer is longer than the buffers (past about 3100 characters
+of Arabic), the layout stops, sets `truncated`, and the panel shows the same
+`TRUNCATED at max_tokens` hint the English path uses. Nothing is dropped without a word.
 
 ### Gaps
 

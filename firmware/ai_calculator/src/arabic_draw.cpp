@@ -59,6 +59,7 @@ bool hasArabic(const char* utf8) {
 int arabicLayout(const char* utf8, int maxWidth, ArabicLines* out) {
   if (!utf8 || !out) return -1;
   out->count = 0;
+  out->truncated = false;
   int n = 0;
 
   uint32_t para[512];
@@ -77,7 +78,10 @@ int arabicLayout(const char* utf8, int maxWidth, ArabicLines* out) {
     // chunk itself is already in the order it must be drawn.
     int i = vn - 1;
     while (i >= 0) {
-      if (out->count >= kArabicMaxLines) return false;
+      if (out->count >= kArabicMaxLines) {
+        out->truncated = true;
+        return true;
+      }
       int width = 0;
       int lastSpace = -1;
       int s = i;
@@ -95,7 +99,10 @@ int arabicLayout(const char* utf8, int maxWidth, ArabicLines* out) {
       // next line belongs to the break, and counting it would start the line
       // short of the right margin.
       while (i > first && visual[i] == ' ') --i;
-      if (n + (i - first + 1) >= (int)(sizeof(out->cps) / sizeof(out->cps[0]))) return false;
+      if (n + (i - first + 1) >= (int)(sizeof(out->cps) / sizeof(out->cps[0]))) {
+        out->truncated = true;
+        return true;
+      }
       out->start[out->count] = n;
       out->len[out->count] = i - first + 1;
       for (int k = first; k <= i; ++k) out->cps[n++] = visual[k];
@@ -116,7 +123,12 @@ int arabicLayout(const char* utf8, int maxWidth, ArabicLines* out) {
       if (!flush()) return -1;
       continue;
     }
-    if (paraLen < 512) para[paraLen++] = cp;
+    // The shaper works on one paragraph at a time, so a long answer is fed to
+    // it in chunks rather than dropped once the buffer fills.
+    if (paraLen >= 448) {
+      if (!flush()) return -1;
+    }
+    para[paraLen++] = cp;
   }
   if (paraLen && !flush()) return -1;
   return out->count;

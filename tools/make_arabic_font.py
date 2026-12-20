@@ -49,14 +49,14 @@ def load_face(size, path=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--size", type=int, default=19, help="pixel size of the face")
-    ap.add_argument("--face", default="third_party/noto/NotoSansArabicUI-Bold.ttf",
+    ap.add_argument("--size", type=int, default=21, help="pixel size of the face")
+    ap.add_argument("--face", default="third_party/noto/NotoSansArabic-Medium.ttf",
                     help="path to the .ttf to bake")
-    ap.add_argument("--threshold", type=int, default=120,
+    ap.add_argument("--threshold", type=int, default=140,
                     help="ink cutoff 0-255; lower is thinner, higher is fatter")
-    ap.add_argument("--line-extra", type=int, default=0,
+    ap.add_argument("--line-extra", type=int, default=3,
                     help="pixels added under the tallest glyph, to let lines breathe")
-    ap.add_argument("--name", default="Noto Sans Arabic UI Bold 19 px",
+    ap.add_argument("--name", default="Noto Sans Arabic Medium 21 px",
                     help="face name written into the header")
     args = ap.parse_args()
 

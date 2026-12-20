@@ -190,40 +190,30 @@ bool isRtlChar(uint32_t cp) {
 }
 
 int layoutRtl(const uint32_t* logical, int len, uint32_t* visual, int outMax) {
-  // Runs of one direction, then the runs are placed right to left: the last
-  // logical run is drawn first. Inside an Arabic run the characters are
-  // reversed, because Arabic is written from the right. Numbers and Latin
-  // words keep their own order, which is why "42" never comes out as "24".
+  // Runs of one direction, placed right to left: the last logical run is drawn
+  // first. Inside an Arabic run the characters are reversed, because Arabic is
+  // written from the right; numbers and Latin words keep their own order, which
+  // is why "42" never comes out as "24". Walking from the end needs no run
+  // table, so a paragraph with hundreds of direction changes is laid out in
+  // full instead of stopping at a fixed number of runs.
   int n = 0;
-  int i = 0;
-  int runs = 0;
-  struct Run {
-    int start, len;
-    bool rtl;
-  } run[64];
-  while (i < len && runs < 64) {
-    bool rtl = isRtlChar(logical[i]);
-    int start = i;
-    while (i < len && isRtlChar(logical[i]) == rtl) ++i;
-    if (i == start) ++i;
-    run[runs].start = start;
-    run[runs].len = i - start;
-    run[runs].rtl = rtl;
-    ++runs;
-  }
-
-  for (int r = runs - 1; r >= 0; --r) {
-    if (run[r].rtl) {
-      for (int k = run[r].start + run[r].len - 1; k >= run[r].start; --k) {
+  int end = len;
+  while (end > 0) {
+    bool rtl = isRtlChar(logical[end - 1]);
+    int start = end - 1;
+    while (start > 0 && isRtlChar(logical[start - 1]) == rtl) --start;
+    if (rtl) {
+      for (int k = end - 1; k >= start; --k) {
         if (n >= outMax) return -1;
         visual[n++] = mirror(logical[k]);
       }
     } else {
-      for (int k = run[r].start; k < run[r].start + run[r].len; ++k) {
+      for (int k = start; k < end; ++k) {
         if (n >= outMax) return -1;
         visual[n++] = logical[k];
       }
     }
+    end = start;
   }
   return n;
 }

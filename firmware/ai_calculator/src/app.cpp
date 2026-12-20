@@ -656,8 +656,9 @@ void App::drawAnswer(Canvas& c) {
     char right[40];
     snprintf(right, sizeof(right), "%d/%d %lus", page_ + 1, pages_,
              (unsigned long)(outcome_.elapsedMs / 1000));
-    drawHint(c, outcome_.truncated ? "TRUNCATED at max_tokens" : "up/down page", right,
-             outcome_.truncated ? theme::kError : theme::kInkDim);
+    const bool cut = outcome_.truncated || g_arabic.truncated;
+    drawHint(c, cut ? "TRUNCATED at max_tokens" : "up/down page", right,
+             cut ? theme::kError : theme::kInkDim);
     return;
   }
 
