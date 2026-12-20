@@ -17,6 +17,14 @@ host() {
   echo "host build ok: build/sim, build/test_core"
 }
 
+fuzz() {
+  # Random keys, sanitizers on. Catches the buffer bugs screenshots cannot.
+  g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+      -I "$SRC" -I sim -o build/fuzz tests/test_app_fuzz.cpp sim/hal_host.cpp $COMMON
+  ./build/fuzz 1 20000
+  echo "fuzz ok"
+}
+
 esp32() {
   # arduino-cli is the only build dependency. Install: https://arduino.github.io/arduino-cli/
   arduino-cli core install esp32:esp32 \
@@ -35,9 +43,10 @@ wokwi() {
 
 case "${1:-all}" in
   host)  host ;;
+  fuzz)  fuzz ;;
   esp32) esp32 ;;
   wokwi) wokwi ;;
   all)   host; esp32; cp build/esp32/ai_calculator.ino.bin wokwi/firmware.bin
          cp build/esp32/ai_calculator.ino.elf wokwi/firmware.elf ;;
-  *) echo "usage: $0 [host|esp32|wokwi|all]"; exit 1 ;;
+  *) echo "usage: $0 [host|fuzz|esp32|wokwi|all]"; exit 1 ;;
 esac

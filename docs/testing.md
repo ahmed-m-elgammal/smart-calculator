@@ -47,6 +47,21 @@ cap, the page ends with `[stopped at max_tokens]` and the hint bar turns red.
 Frames `07`–`09` in the gallery are one four-page answer, and `13` is a
 deliberately truncated one.
 
+## Fuzzing (AddressSanitizer + UBSan)
+
+`tests/test_app_fuzz.cpp` feeds random keys to the real state machine, flips
+WiFi and provider failures underneath it, and renders as it goes:
+
+```bash
+./tools/build.sh fuzz
+./build/fuzz 1 20000     # seed, steps
+```
+
+60,000 random key presses across three seeds run clean: no out-of-bounds write,
+no undefined behaviour, no crash. That covers the buffer bugs a screenshot
+cannot show - a long prompt, a 40-column wrap at the edge, a page index past the
+end.
+
 ## Gate 3: logic
 
 The gallery script drives the real keypad scanner and the real state machine

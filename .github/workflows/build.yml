@@ -15,6 +15,11 @@ jobs:
         run: ./tools/build.sh host
       - name: Unit tests
         run: ./build/test_core
+      - name: Fuzz the state machine
+        run: |
+          ./tools/build.sh fuzz
+          ./build/fuzz 7 20000
+          ./build/fuzz 42 20000
       - name: Render every screen
         run: |
           ./build/sim sim/scripts/gallery.txt
