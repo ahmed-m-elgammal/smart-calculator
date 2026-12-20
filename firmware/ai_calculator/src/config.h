@@ -24,20 +24,20 @@
 namespace calc {
 
 // ----------------------------------------------------------------- keypad ---
-// Matrix size and pins. The 4x4 layout is what the simulator rig uses; a
-// scientific calculator needs 6 rows x 8 columns, so change these when the
-// donor is open. -1 means "not fitted".
-#define kKeypadRows 4
-#define kKeypadCols 4
+// Matrix size and pins. 6 rows x 8 columns is the shape of a scientific
+// calculator's membrane, so the simulator rig and the donor use the same
+// numbers and the same map (kKeymapFull). -1 means "not fitted".
+#define kKeypadRows 6
+#define kKeypadCols 8
 
-static const int kKeypadRowPins[kKeypadRows] = {32, 33, 25, 26};
-static const int kKeypadColPins[kKeypadCols] = {27, 14, 12, 13};
+static const int kKeypadRowPins[kKeypadRows] = {32, 33, 25, 26, 27, 14};
+static const int kKeypadColPins[kKeypadCols] = {12, 13, 15, 16, 17, 19, 21, 22};
 
-// Extra direct-wired buttons: the simulator rig has these, a donor calculator
-// does not (its own matrix carries every key).
-#define kButtonCount 5
-static const int kButtonPins[kButtonCount] = {4, 16, 17, 21, 22};
-static const Key kButtonKeys[kButtonCount] = {Key::kAI, Key::kDel, Key::kUp, Key::kDown, Key::kMode};
+// Direct-wired buttons: none on the 6x8 rig, because every key it has is in
+// the matrix. One slot is kept so the arrays exist.
+#define kButtonCount 0
+static const int kButtonPins[1] = {-1};
+static const Key kButtonKeys[1] = {Key::kNone};
 
 // ------------------------------------------------------------------ input ---
 #define kDebounceMs 18

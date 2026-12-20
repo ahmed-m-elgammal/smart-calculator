@@ -66,8 +66,8 @@ esp_pins = [
     ("GPIO%d" % MOSI, "SPI data", C_SPI),
     ("GPIO%d" % CS, "display CS", C_CTRL),
     ("GPIO%d" % DC, "data/command", C_CTRL),
-    ("GPIO%d %d %d %d" % tuple(ROWS), "keypad rows", C_ROW),
-    ("GPIO%d %d %d %d" % tuple(COLS), "keypad cols", C_COL),
+    ("GPIO " + " ".join(str(p) for p in ROWS), "keypad rows", C_ROW),
+    ("GPIO " + " ".join(str(p) for p in COLS), "keypad cols", C_COL),
     ("GPIO%d" % VBAT, "battery sense", C_PWR),
     ("3V3 / GND", "logic and panel", C_GND),
 ]
@@ -91,19 +91,18 @@ box(*DISP[:4], "ILI9341 240x320 SPI", [
 ], C_CTRL)
 
 # ---- keypad, bottom right ------------------------------------------------
-KEY = (1180, 620, 470, 300)
-box(*KEY[:4], "Donor keypad matrix", [
-    "R1 GPIO%d    C1 GPIO%d" % (ROWS[0], COLS[0]),
-    "R2 GPIO%d    C2 GPIO%d" % (ROWS[1], COLS[1]),
-    "R3 GPIO%d    C3 GPIO%d" % (ROWS[2], COLS[2]),
-    "R4 GPIO%d    C4 GPIO%d" % (ROWS[3], COLS[3]),
-    "",
-    "The donor's own membrane, reused. Its",
-    "ribbon is probed to find which cell each",
-    "key sits on: see docs/hardware.md.",
-    "",
-    "Test rig only: buttons on GPIO4 16 17 21 22.",
-], C_ROW)
+KEY = (1180, 620, 470, 430)
+key_lines = []
+for i in range(max(len(ROWS), len(COLS))):
+    left = "R%d GPIO%d" % (i + 1, ROWS[i]) if i < len(ROWS) else ""
+    right = "C%d GPIO%d" % (i + 1, COLS[i]) if i < len(COLS) else ""
+    key_lines.append("%-16s %s" % (left, right))
+key_lines += ["", "The donor's own membrane, reused. Its",
+              "ribbon is probed to find which cell each",
+              "key sits on: see docs/hardware.md.",
+              "", "No separate buttons: every key is",
+              "in the matrix, rig and donor alike."]
+box(*KEY[:4], "Donor keypad matrix", key_lines, C_ROW)
 
 # ---- power, left ---------------------------------------------------------
 PWR = (50, 250, 470, 400)

@@ -94,6 +94,8 @@ void App::gotoHome() {
   // Nothing from the hidden mode survives: no prompt, no answer, no page.
   promptLen_ = 0;
   prompt_[0] = '\0';
+  lastA1_[0] = '\0';
+  lastA2_[0] = '\0';
   lines_.count = 0;
   page_ = 0;
   pages_ = 0;
@@ -576,10 +578,8 @@ void App::drawHome(Canvas& c) {
   // anything else exists.
   if (memSet_) c.text(40, y + 3, "M", 1, theme::kInk);
 
-  if (lastA1_[0]) {
-    c.text(4, y + 17, lastA1_, 1, theme::kRule);
-    if (lastA2_[0]) c.text(4, y + 25, lastA2_, 1, theme::kRule);
-  }
+  // Nothing from the hidden mode appears on the calculator face, so the last
+  // answer is not echoed here at all.
 
   // Nothing in the hint bar: a real calculator does not advertise itself.
   drawHint(c, "", "", theme::kInkDim);

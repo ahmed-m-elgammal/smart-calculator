@@ -254,9 +254,11 @@ void simReleaseAll() {
 
 void simPress(Key k) {
   simReleaseAll();
-  for (int r = 0; r < kKeypadRows && r < 4; ++r) {
-    for (int c = 0; c < kKeypadCols && c < 4; ++c) {
-      if (kKeymapSmall[r][c] == k) {
+  for (int r = 0; r < kKeypadRows; ++r) {
+    for (int c = 0; c < kKeypadCols; ++c) {
+      const Key cell =
+          (kKeypadRows == 4 && kKeypadCols == 4) ? kKeymapSmall[r][c] : kKeymapFull[r][c];
+      if (cell == k) {
         g_cells[r][c] = true;
         return;
       }

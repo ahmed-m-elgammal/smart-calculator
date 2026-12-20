@@ -22,18 +22,21 @@ firmware. Regenerate it after changing a pin.
 | VCC | 3V3 | VCC |
 | GND | GND | GND |
 
-Keypad matrix (4x4 test rig; a scientific donor needs 6x8 — change
-`kKeypadRows`/`kKeypadCols` and the pin arrays in `src/config.h`):
+Keypad matrix: 6 rows x 8 columns, the shape a scientific calculator's
+membrane actually has, so the simulator and the donor run the same map
+(`kKeymapFull` in `src/keypad.cpp`).
 
-| | C1 | C2 | C3 | C4 |
-|---|---|---|---|---|
-| R1 | 1 | 2 | 3 | + |
-| R2 | 4 | 5 | 6 | - |
-| R3 | 7 | 8 | 9 | * |
-| R4 | AC | 0 | = | / |
+| | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 |
+|---|---|---|---|---|---|---|---|---|
+| **R1** | AI | MODE | left | up | down | right | AC | DEL |
+| **R2** | sin | cos | tan | log | ln | sqrt | ( | ) |
+| **R3** | 7 | 8 | 9 | DEL | AC | sinh | cosh | tanh |
+| **R4** | 4 | 5 | 6 | x | div | pi | e | x! |
+| **R5** | 1 | 2 | 3 | + | - | STO | RCL | S-D |
+| **R6** | 0 | . | % | pow | = | M+ | M- | (spare) |
 
-Rows on GPIO32, 33, 25, 26. Columns on GPIO27, 14, 12, 13. Extra buttons
-(AI, DEL, UP, DOWN, MODE) on GPIO4, 16, 17, 21, 22 to ground.
+Rows on GPIO32, 33, 25, 26, 27, 14. Columns on GPIO12, 13, 15, 16, 17, 19, 21,
+22. There are no separate buttons: every key is in the matrix.
 
 ### Every pin the firmware uses, and what constrains it
 
@@ -45,11 +48,12 @@ Rows on GPIO32, 33, 25, 26. Columns on GPIO27, 14, 12, 13. Extra buttons
 | GPIO2 | out | display D/C | **strapping pin**: must be low at boot. The driver holds it low until the first command, which is what the bootloader wants |
 | GPIO32, 33 | out | keypad rows 1-2 | none, both are plain GPIOs |
 | GPIO25, 26 | out | keypad rows 3-4 | none, but both are also DAC pins: do not use them for analogue output at the same time |
-| GPIO27, 14 | in | keypad columns 1-2 | none |
-| GPIO12 | in | keypad column 3 | **strapping pin** (MTDI): must be low at boot. A key held on that column during reset pulls it high and the board may not boot. Do not hold a key while powering on |
+| GPIO27, 14 | out | keypad rows 5-6 | none |
+| GPIO12 | in | keypad column 1 | **strapping pin** (MTDI): must be low at boot. A key held on that column during reset pulls it high and the board may not boot. Do not hold a key while powering on |
+| GPIO15 | in | keypad column 3 | **strapping pin**: must be high at boot, which the pull-up gives it |
 | GPIO13 | in | keypad column 4 | none |
 | GPIO34 | in | battery sense | **input-only**, no pull-up: the 100k/100k divider has to be there |
-| GPIO4, 16, 17, 21, 22 | in | test-rig buttons to GND | GPIO16 and 17 are free on a DevKit; on a WROVER board they are wired to PSRAM, so use a WROOM |
+| GPIO16, 17, 19, 21, 22 | in | keypad columns 4-8 | GPIO16 and 17 are free on a WROOM DevKit; on a WROVER they are wired to PSRAM, so use a WROOM |
 | GPIO6-11 | — | not used | these are the flash lines. Never connect anything to them |
 
 The four display wires plus two power wires are the whole display side. If the
