@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 SRC=firmware/ai_calculator/src
 COMMON="$SRC/app.cpp $SRC/canvas.cpp $SRC/eval.cpp $SRC/textwrap.cpp \
         $SRC/keypad.cpp $SRC/keys.cpp $SRC/model.cpp $SRC/providers.cpp \
-        $SRC/jsoncap.cpp $SRC/config_store.cpp $SRC/ota.cpp"
+        $SRC/jsoncap.cpp $SRC/config_store.cpp $SRC/ota.cpp $SRC/arabic.cpp"
 
 # Two app slots, so an update writes the one that is not running. min_spiffs is
 # the layout that leaves the most room for a 1.15 MB image on a 4 MB board:
@@ -21,7 +21,9 @@ host() {
       tests/test_core.cpp $SRC/eval.cpp $SRC/textwrap.cpp $SRC/canvas.cpp $SRC/jsoncap.cpp
   g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -o build/test_corpus \
       tests/test_corpus.cpp $SRC/eval.cpp
-  echo "host build ok: build/sim, build/test_core, build/test_corpus"
+  g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -o build/test_arabic \
+      tests/test_arabic.cpp $SRC/arabic.cpp
+  echo "host build ok: build/sim, build/test_core, build/test_corpus, build/test_arabic"
 }
 
 fuzz() {

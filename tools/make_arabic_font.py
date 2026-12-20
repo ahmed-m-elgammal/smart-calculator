@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Bake the Arabic bitmap font used by the panel.
+
+Source face: Amiri 1.000 by Khaled Hosny, SIL Open Font License 1.1. The
+licence is in third_party/amiri/OFL.txt and is shipped with the firmware.
+
+The font contains the Arabic presentation forms (U+FE70..U+FEFC), which is
+exactly what src/arabic.cpp produces after joining. Baking those code points
+means the firmware never has to guess at shaping: it maps a letter to a form,
+and the bitmap for that form already exists.
+
+Run from the repo root:  python3 tools/make_arabic_font.py [--size 13]
+"""
+import argparse
+import os
+import urllib.request
+
+from PIL import Image, ImageDraw, ImageFont
+
+FONT_URL = "https://github.com/aliftype/amiri/releases/download/1.000/Amiri-1.000.zip"
+OUT = "firmware/ai_calculator/src/arabic_font.h"
+
+# The presentation forms, in code point order. Every form of every letter the
+# shaper can emit is here.
+CODEPOINTS = [cp for cp in range(0xFE70, 0xFEFD)]
+
+
+def load_face(size):
+    path = "/tmp/Amiri-Regular.ttf"
+    if not os.path.exists(path):
+        import zipfile
+        urllib.request.urlretrieve(FONT_URL, "/tmp/amiri.zip")
+        with zipfile.ZipFile("/tmp/amiri.zip") as z:
+            open(path, "wb").write(z.read("Amiri-1.000/Amiri-Regular.ttf"))
+    return ImageFont.truetype(path, size)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--size", type=int, default=13, help="pixel size of the face")
+    args = ap.parse_args()
+
+    font = load_face(args.size)
+    ascent, descent = font.getmetrics()
+    line_h = ascent + descent
+
+    glyphs = []          # (codepoint, w, h, advance, bits)
+    for cp in CODEPOINTS:
+        ch = chr(cp)
+        try:
+            adv = int(round(font.getlength(ch)))
+        except Exception:
+            continue
+        if adv <= 0:
+            continue
+        img = Image.new("L", (adv + 2, line_h + 2), 255)
+        ImageDraw.Draw(img).text((1, 1), ch, font=font, fill=0)
+        # Ink as 255, background as 0, so getbbox() finds the ink and not the
+        # page.
+        mask = img.point(lambda v: 255 if v < 128 else 0)
+        bbox = mask.getbbox()
+        if not bbox:
+            continue
+        glyph = mask.crop(bbox)
+        w, h = glyph.size
+        rows = []
+        for y in range(h):
+            bits = 0
+            for x in range(w):
+                if glyph.getpixel((x, y)) > 127:
+                    bits |= 0x80 >> (x % 8)
+                if x % 8 == 7:
+                    rows.append(bits)
+                    bits = 0
+            if w % 8:
+                rows.append(bits)
+        stride = (w + 7) // 8
+        glyphs.append((cp, w, h, adv, rows, stride))
+
+    with open(OUT, "w") as f:
+        f.write("// Arabic presentation forms, baked from Amiri 1.000 (SIL OFL 1.1).\n")
+        f.write("// Regenerate with tools/make_arabic_font.py. Do not edit by hand.\n")
+        f.write("#pragma once\n#include <stdint.h>\n\n")
+        f.write("namespace calc {\nnamespace arabic_font {\n\n")
+        f.write("constexpr int kSize = %d;\n" % args.size)
+        f.write("constexpr int kLineHeight = %d;\n" % line_h)
+        f.write("constexpr int kGlyphCount = %d;\n\n" % len(glyphs))
+
+        offset = 0
+        f.write("struct Glyph { uint16_t cp; uint8_t w, h, advance, stride; uint16_t offset; };\n\n")
+        f.write("static const Glyph kGlyphs[] = {\n")
+        for cp, w, h, adv, rows, stride in glyphs:
+            f.write("  {0x%04X, %d, %d, %d, %d, %d},\n" % (cp, w, h, adv, stride, offset))
+            offset += len(rows)
+        f.write("};\n\n")
+        f.write("static const uint8_t kBits[] = {\n")
+        for cp, w, h, adv, rows, stride in glyphs:
+            f.write("  " + ",".join("0x%02X" % b for b in rows) + ",\n")
+        f.write("};\n\n")
+        f.write("}  // namespace arabic_font\n}  // namespace calc\n")
+
+    total = sum(len(r) for *_x, r, _s in [(g[0], g[1], g[2], g[3], g[4], g[5]) for g in glyphs])
+    print("glyphs %d, line height %d px, bitmap %d bytes, header %d bytes"
+          % (len(glyphs), line_h, total, os.path.getsize(OUT)))
+    widths = [g[3] for g in glyphs]
+    print("advance width: min %d, mean %.1f, max %d px"
+          % (min(widths), sum(widths) / len(widths), max(widths)))
+
+
+if __name__ == "__main__":
+    main()
