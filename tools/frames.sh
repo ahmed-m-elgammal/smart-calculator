@@ -3,6 +3,13 @@
 # look at on a normal screen. Needs python3 with Pillow.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+if ! python3 -c "import PIL" 2>/dev/null; then
+  echo "Pillow is missing: python3 -m pip install pillow" >&2
+  echo "(the PPM frames in build/frames/ are still valid; they just need converting)" >&2
+  exit 1
+fi
+
 python3 - <<'PY'
 from PIL import Image
 import glob
