@@ -65,6 +65,7 @@ class App {
 
   DeviceConfig cfg_;
   Screen screen_ = Screen::kBoot;
+  int fracMode_ = 0;          // 0 decimal, 1 improper, 2 mixed
   double mem_ = 0.0;          // M register, the calculator's own memory
   bool memSet_ = false;
   int otaProgress_ = -1;

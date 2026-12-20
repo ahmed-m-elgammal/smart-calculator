@@ -5,6 +5,7 @@
 
 #include "../firmware/ai_calculator/src/bootguard.h"
 #include "../firmware/ai_calculator/src/eval.h"
+#include "../firmware/ai_calculator/src/fraction.h"
 #include "../firmware/ai_calculator/src/jsoncap.h"
 #include "../firmware/ai_calculator/src/textwrap.h"
 
@@ -225,6 +226,41 @@ int main() {
   CHECK(bootGuardDecide(4, true) == BootAction::kRollback);
   CHECK(bootGuardDecide(5, true, 10) == BootAction::kContinue);
   CHECK(bootGuardDecide(11, true, 10) == BootAction::kRollback);
+
+
+  // Fractions: the S-D toggle only claims a fraction when one is really there.
+  {
+    struct { double v; const char* improper; const char* mixed; } cases[] = {
+        {0.5, "1/2", "1/2"},
+        {0.75, "3/4", "3/4"},
+        {2.5, "5/2", "2 1/2"},
+        {1.0 / 3.0, "1/3", "1/3"},
+        {22.0 / 7.0, "22/7", "3 1/7"},
+        {5.0 / 6.0, "5/6", "5/6"},
+        {0.1, "1/10", "1/10"},
+        {-0.75, "-3/4", "-3/4"},
+        {-2.5, "-5/2", "-2 1/2"},
+    };
+    for (const auto& c : cases) {
+      Fraction f;
+      char a[32] = "", b[32] = "";
+      bool ok = toFraction(c.v, &f);
+      CHECK(ok);
+      if (!ok) continue;
+      formatFraction(f, a, sizeof(a), false);
+      formatFraction(f, b, sizeof(b), true);
+      if (strcmp(a, c.improper) != 0) printf("FAIL %g improper \"%s\" want \"%s\"\n", c.v, a, c.improper);
+      CHECK(strcmp(a, c.improper) == 0);
+      if (strcmp(b, c.mixed) != 0) printf("FAIL %g mixed \"%s\" want \"%s\"\n", c.v, b, c.mixed);
+      CHECK(strcmp(b, c.mixed) == 0);
+    }
+    // Values with no simple fraction behind them must not be forced into one.
+    Fraction f;
+    CHECK(!toFraction(1.4142135623730951, &f));   // sqrt(2)
+    CHECK(!toFraction(3.141592653589793, &f));    // pi
+    CHECK(!toFraction(7.0, &f));                  // an integer
+    CHECK(!toFraction(2.718281828459045, &f));    // e
+  }
 
   printf("\n%d passed, %d failed\n", g_pass, g_fail);
   return g_fail == 0 ? 0 : 1;

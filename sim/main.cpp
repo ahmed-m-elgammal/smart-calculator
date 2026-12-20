@@ -94,7 +94,7 @@ static Key parseKey(const char* s) {
       {"up", Key::kUp}, {"down", Key::kDown}, {"ai", Key::kAI}, {"mode", Key::kMode},
       {"sinh", Key::kSinh}, {"cosh", Key::kCosh}, {"tanh", Key::kTanh},
       {"pi", Key::kPi}, {"e", Key::kE}, {"fact", Key::kFact},
-      {"sto", Key::kSto}, {"rcl", Key::kRcl}, {"mplus", Key::kMPlus}, {"mminus", Key::kMMinus},
+      {"sd", Key::kSD}, {"sto", Key::kSto}, {"rcl", Key::kRcl}, {"mplus", Key::kMPlus}, {"mminus", Key::kMMinus},
       {"sin", Key::kSin}, {"cos", Key::kCos}, {"tan", Key::kTan}, {"log", Key::kLog},
       {"ln", Key::kLn}, {"sqrt", Key::kSqrt}, {"lparen", Key::kParenOpen},
       {"rparen", Key::kParenClose},

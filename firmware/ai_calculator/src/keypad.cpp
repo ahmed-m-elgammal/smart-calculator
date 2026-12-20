@@ -20,10 +20,10 @@ const Key kKeymapSmall[4][4] = {
 const Key kKeymapFull[6][8] = {
     {Key::kAI, Key::kMode, Key::kLeft, Key::kUp, Key::kDown, Key::kRight, Key::kAC, Key::kDel},
     {Key::kSin, Key::kCos, Key::kTan, Key::kLog, Key::kLn, Key::kSqrt, Key::kParenOpen, Key::kParenClose},
-    {Key::k7, Key::k8, Key::k9, Key::kDel, Key::kAC, Key::kNone, Key::kNone, Key::kNone},
-    {Key::k4, Key::k5, Key::k6, Key::kMul, Key::kDiv, Key::kNone, Key::kNone, Key::kNone},
-    {Key::k1, Key::k2, Key::k3, Key::kAdd, Key::kSub, Key::kNone, Key::kNone, Key::kNone},
-    {Key::k0, Key::kDot, Key::kPercent, Key::kPow, Key::kEq, Key::kNone, Key::kNone, Key::kNone},
+    {Key::k7, Key::k8, Key::k9, Key::kDel, Key::kAC, Key::kSinh, Key::kCosh, Key::kTanh},
+    {Key::k4, Key::k5, Key::k6, Key::kMul, Key::kDiv, Key::kPi, Key::kE, Key::kFact},
+    {Key::k1, Key::k2, Key::k3, Key::kAdd, Key::kSub, Key::kSto, Key::kRcl, Key::kSD},
+    {Key::k0, Key::kDot, Key::kPercent, Key::kPow, Key::kEq, Key::kMPlus, Key::kMMinus, Key::kNone},
 };
 
 void Keypad::begin() {

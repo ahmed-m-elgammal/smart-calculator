@@ -18,6 +18,7 @@ no trace when it closes.
 | `π`, `e` | constants, as numbers: `2π`, `ln(e)`, `e^2` all evaluate |
 | `x!` | factorial, binding tighter than `^`: `3!^2` is 36, `2^3!` is 64 |
 | `sinh cosh tanh` | hyperbolic, on the second page of the trig keys |
+| `S-D` | cycles the result decimal → improper fraction → mixed number, and does nothing when no simple fraction is behind the value |
 | `STO` | stores the value on screen into M and lights the `M` indicator |
 | `RCL` | appends M to the expression, as a number |
 | `M+` `M-` | add or subtract the current value to M; the indicator follows |
@@ -80,7 +81,7 @@ These are on the keypad of a real fx-991EX and not implemented yet:
 
 | Missing | Why it matters | Note |
 |---|---|---|
-| fractions (`a b/c`), mixed numbers, S-D toggle | standard on the device | needs a rational type in the evaluator and a two-line display |
+| fractions on the 4x4 rig | the keypad has 16 cells and they are all taken | `S-D`, `STO`, `RCL`, `M+`, `M-`, `π`, `e`, `x!` and the hyperbolics are mapped in the 6x8 donor layout, which is where they live on a real keypad; the simulator's 4x4 cannot reach them yet |
 | `x²`, `x³`, `x⁻¹` | one-key operations | expressible as `^2`, `^3`, `^-1`; no dedicated keys yet |
 | `Abs`, `Ran#`, `Rnd` | secondary functions | not implemented |
 | a 6×8 donor keymap | the current rig is 4×4 plus five buttons | `docs/hardware.md`; `KEY TEST` prints row/col so the map can be measured |

@@ -6,6 +6,7 @@
 
 #include "assets.h"
 #include "config.h"
+#include "fraction.h"
 #include "platform.h"
 #include "providers.h"
 #include "theme.h"
@@ -169,6 +170,21 @@ void App::handleHome(Key k, bool longPress) {
     case Key::kPi: appendExpr("pi"); break;
     case Key::kE: appendExpr("e"); break;
     case Key::kFact: appendExpr("!"); break;
+    case Key::kSD: {
+      // Only meaningful when the value on screen has a simple fraction behind
+      // it. Otherwise the key does nothing, exactly like the real one.
+      if (!hasResult_ || resultIsError_) break;
+      double v = atof(result_);
+      Fraction f;
+      if (!toFraction(v, &f)) {
+        fracMode_ = 0;
+        dirty_ = true;
+        break;
+      }
+      fracMode_ = (fracMode_ + 1) % 3;
+      dirty_ = true;
+      break;
+    }
     case Key::kSto:
       // STO takes the value on screen into M and says so in the indicator.
       if (hasResult_ && !resultIsError_) {
@@ -536,7 +552,15 @@ void App::drawHome(Canvas& c) {
   char buf[64];
   textRight(c, kBodyTop + 2, tailOf(expr_, kCols, buf, sizeof(buf)), 1, theme::kInkDim);
 
+  char fracText[32];
   const char* shown = hasResult_ ? result_ : "0";
+  if (hasResult_ && !resultIsError_ && fracMode_ != 0) {
+    Fraction f;
+    if (toFraction(atof(result_), &f)) {
+      formatFraction(f, fracText, sizeof(fracText), fracMode_ == 2);
+      shown = fracText;
+    }
+  }
   int len = (int)strlen(shown);
   int scale = 3;
   if (len > 13) scale = 2;

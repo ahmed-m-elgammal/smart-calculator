@@ -37,6 +37,7 @@ const char* keyName(Key k) {
     case Key::kRcl: return "RCL";
     case Key::kMPlus: return "M+";
     case Key::kMMinus: return "M-";
+    case Key::kSD: return "S-D";
     case Key::kAI: return "AI";
     case Key::kMode: return "MODE";
     case Key::kSin: return "sin";

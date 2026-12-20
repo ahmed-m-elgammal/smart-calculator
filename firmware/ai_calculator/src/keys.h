@@ -17,6 +17,7 @@ enum class Key : unsigned char {
   kPi, kE,                 // constants, as numbers
   kFact,                   // x!
   kSto, kRcl, kMPlus, kMMinus,  // memory
+  kSD,                     // S-D: decimal -> fraction -> mixed
   kCount
 };
 
