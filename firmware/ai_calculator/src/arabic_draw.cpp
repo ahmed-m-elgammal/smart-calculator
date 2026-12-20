@@ -4,6 +4,7 @@
 
 #include "arabic.h"
 #include "arabic_font.h"
+#include "geometry.h"
 
 namespace calc {
 namespace {
@@ -24,9 +25,20 @@ const arabic_font::Glyph* findGlyph(uint32_t cp) {
   return nullptr;
 }
 
+// Latin and digits keep the panel's own 8x8 face at 2x, which is the size the
+// rest of the device uses, so a number inside an Arabic answer looks like a
+// number on this calculator and not like a hole in the line.
+constexpr int kLatinScale = 2;
+constexpr int kLatinAdvance = kCharW * kLatinScale;
+// Top offset that puts a 16 px Latin cell on the Arabic baseline.
+constexpr int kLatinDrop = 3;
+
+bool isLatinText(uint32_t cp) { return cp >= 0x20 && cp < 0x7F; }
+
 int advanceOf(uint32_t cp) {
   const arabic_font::Glyph* g = findGlyph(cp);
-  return g ? g->advance : 4;
+  if (g) return g->advance;
+  return isLatinText(cp) ? kLatinAdvance : 4;
 }
 
 }  // namespace
@@ -119,7 +131,9 @@ void arabicDrawLine(Canvas& c, int x, int y, const ArabicLines& lines, int index
   for (int i = 0; i < lines.len[index]; ++i) {
     uint32_t cp = lines.cps[lines.start[index] + i];
     const arabic_font::Glyph* g = findGlyph(cp);
-    if (g && g->w && g->h) {
+    if (!g && isLatinText(cp)) {
+      c.glyph(cx, y + kLatinDrop, (unsigned char)cp, kLatinScale, colour);
+    } else if (g && g->w && g->h) {
       const uint8_t* bits = &arabic_font::kBits[g->offset];
       for (int gy = 0; gy < g->h; ++gy) {
         for (int gx = 0; gx < g->w; ++gx) {

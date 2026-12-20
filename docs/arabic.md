@@ -107,10 +107,18 @@ the wrong word and hand the first line the paragraph's tail.
 Frames: `docs/images/answer-arabic.png` (one sentence at real size),
 `docs/images/answer-arabic-long.png` (275 characters, paging).
 
+### Latin and digits inside an Arabic answer
+
+Numbers and Latin words keep their own order and are drawn with the panel's 8x8 face at
+2x, on the Arabic baseline. Without that they were laid out but not drawn: the Arabic font
+holds only presentation forms, so "المجموع (2+3) يساوي 5" came out with every digit
+missing and a gap where the bracket pair should be. Frame: `docs/images/answer-arabic-brackets.png`.
+
+Brackets are mirrored in the right-to-left run (UAX #9 rule L4), so a pair still encloses
+its contents once the line is flipped. The Arabic test that asserted the unmirrored order
+was pinning the old behaviour and was corrected with the fix.
+
 ### Gaps
 
-- Brackets inside an Arabic answer keep their Latin orientation: they are bidi-neutral and
-  the run splitter gives them their own run. Parentheses in a numeric expression in Arabic
-  text read as `)2+3(` would on paper, not mirrored.
 - No kashida justification: lines are right-flush and ragged on the left, which is what a
   calculator should do anyway.

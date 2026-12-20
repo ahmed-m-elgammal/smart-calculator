@@ -111,13 +111,29 @@ int main() {
     if (!digitsInOrder) { printf("FAIL digits keep their order\n"); ++g_fail; } else ++g_pass;
   }
   {
-    // Brackets mirror inside an Arabic run.
+    // Brackets mirror inside an Arabic run. The logical order is "(" letter
+    // ")", so the opening bracket sits at the right end of the visual line,
+    // and it is drawn flipped so that it opens toward the letter: the glyph at
+    // the right end is ")", and the closing bracket at the left end is "(".
     uint32_t vis[64];
     int n = arabicVisual("(\xD8\xA8)", vis, 64);
-    // The run is reversed, so the opening bracket lands at the right end of
-    // the word, which is where a reader of Arabic expects it.
-    bool placed = n == 3 && vis[0] == ')' && vis[2] == '(';
+    bool placed = n == 3 && vis[0] == '(' && vis[2] == ')';
     if (!placed) { printf("FAIL bracket placement\n"); ++g_fail; } else ++g_pass;
+  }
+
+  {
+    // Brackets around a Latin run inside an Arabic sentence. The digits keep
+    // their order, and the pair still encloses them: the bracket to the left
+    // of the 2 opens leftward, the one to the right of the 3 opens rightward.
+    uint32_t vis[128];
+    int n = arabicVisual("\xD8\xA7\xD9\x84\xD9\x85\xD8\xAC\xD9\x85\xD9\x88\xD8\xB9 (2+3) \xD9\x8A\xD8\xB3\xD8\xA7\xD9\x88\xD9\x8A",
+                         vis, 128);
+    int k = -1;
+    for (int i = 0; i + 2 < n; ++i) {
+      if (vis[i] == '2' && vis[i + 1] == '+' && vis[i + 2] == '3') k = i;
+    }
+    bool ok = k > 0 && k + 3 < n && vis[k - 1] == '(' && vis[k + 3] == ')';
+    if (!ok) { printf("FAIL bracket pair around a Latin run\n"); ++g_fail; } else ++g_pass;
   }
 
   // ---- every letter in every form maps into the presentation block ------

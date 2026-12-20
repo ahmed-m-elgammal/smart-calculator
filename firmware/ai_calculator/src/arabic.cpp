@@ -82,6 +82,22 @@ bool isMirrored(uint32_t cp) {
 }
 
 
+// UAX #9 rule L4: a mirrored pair is flipped when it is drawn in a
+// right-to-left run, so the bracket still opens toward its contents.
+uint32_t mirror(uint32_t cp) {
+  switch (cp) {
+    case '(': return ')';
+    case ')': return '(';
+    case '[': return ']';
+    case ']': return '[';
+    case '{': return '}';
+    case '}': return '{';
+    case '<': return '>';
+    case '>': return '<';
+    default: return cp;
+  }
+}
+
 }  // namespace
 
 bool isArabicLetter(uint32_t cp) { return find(cp) != nullptr; }
@@ -200,7 +216,7 @@ int layoutRtl(const uint32_t* logical, int len, uint32_t* visual, int outMax) {
     if (run[r].rtl) {
       for (int k = run[r].start + run[r].len - 1; k >= run[r].start; --k) {
         if (n >= outMax) return -1;
-        visual[n++] = logical[k];
+        visual[n++] = mirror(logical[k]);
       }
     } else {
       for (int k = run[r].start; k < run[r].start + run[r].len; ++k) {
