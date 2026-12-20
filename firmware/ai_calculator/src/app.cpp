@@ -1,6 +1,7 @@
 #include "app.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "assets.h"
@@ -162,6 +163,41 @@ void App::handleHome(Key k, bool longPress) {
     case Key::kLog: appendExpr("log("); break;
     case Key::kLn: appendExpr("ln("); break;
     case Key::kSqrt: appendExpr("sqrt("); break;
+    case Key::kSinh: appendExpr("sinh("); break;
+    case Key::kCosh: appendExpr("cosh("); break;
+    case Key::kTanh: appendExpr("tanh("); break;
+    case Key::kPi: appendExpr("pi"); break;
+    case Key::kE: appendExpr("e"); break;
+    case Key::kFact: appendExpr("!"); break;
+    case Key::kSto:
+      // STO takes the value on screen into M and says so in the indicator.
+      if (hasResult_ && !resultIsError_) {
+        mem_ = atof(result_);
+        memSet_ = true;
+        dirty_ = true;
+      }
+      break;
+    case Key::kRcl:
+      if (memSet_) {
+        char buf[32];
+        formatNumber(mem_, buf, sizeof(buf));
+        appendExpr(buf);
+      }
+      break;
+    case Key::kMPlus:
+    case Key::kMMinus: {
+      double v = 0;
+      if (hasResult_ && !resultIsError_) {
+        v = atof(result_);
+      } else if (exprLen_ > 0) {
+        EvalResult r = evaluate(expr_, angle_);
+        if (r.ok) v = r.value;
+      }
+      mem_ += (k == Key::kMPlus) ? v : -v;
+      memSet_ = true;
+      dirty_ = true;
+      break;
+    }
     case Key::kDel:
       if (exprLen_ > 0) {
         expr_[--exprLen_] = '\0';

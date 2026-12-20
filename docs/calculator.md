@@ -15,6 +15,12 @@ no trace when it closes.
 | `sin cos tan` | in the current angle unit |
 | `log ln` | base 10 and natural |
 | `%` | percent, as a value: `200×10%` is 20 |
+| `π`, `e` | constants, as numbers: `2π`, `ln(e)`, `e^2` all evaluate |
+| `x!` | factorial, binding tighter than `^`: `3!^2` is 36, `2^3!` is 64 |
+| `sinh cosh tanh` | hyperbolic, on the second page of the trig keys |
+| `STO` | stores the value on screen into M and lights the `M` indicator |
+| `RCL` | appends M to the expression, as a number |
+| `M+` `M-` | add or subtract the current value to M; the indicator follows |
 | `=` | evaluate |
 | `AC` | clear everything |
 | `DEL` | backspace |
@@ -45,7 +51,7 @@ There is no key, icon or hint for it anywhere.
 
 ## Accuracy
 
-`tests/test_corpus.cpp` is the accuracy contract: **75 known values**, run in CI
+`tests/test_corpus.cpp` is the accuracy contract: **107 known values**, run in CI
 on every push. It covers
 
 - precedence and associativity (`2^3^2` = 512, `-2^2` = -4, `10-2-3` = 5)
@@ -54,6 +60,10 @@ on every push. It covers
 - `sin cos tan` in DEG, RAD and GRA, and `asin acos atan` in DEG
 - `log` and `ln`
 - percent
+- factorial, including the domain edges (`171!`, `(-1)!`, `2.5!`)
+- hyperbolic functions and their domain edges (`acosh(0.5)`, `atanh(1)`)
+- `π` and `e` as numbers, including `sin(π/2)` in RAD and the same expression in
+  DEG, which is 0.0274 on a real device and here
 - the display: 10 significant digits (`1/3` = `0.3333333333`, `22/7` =
   `3.142857143`), trailing-zero trimming, and the exact point where it switches
   to scientific notation (`9999999999+1` = `1E+10`, `2^64` = `1.844674407E+19`)
@@ -70,10 +80,7 @@ These are on the keypad of a real fx-991EX and not implemented yet:
 
 | Missing | Why it matters | Note |
 |---|---|---|
-| `STO` / `RCL`, `M+` / `M-` | memory is on the user's list | the M register exists in the app and shows the `M` indicator; the keys are not wired |
-| fractions (`a b/c`) | standard on the device | needs a rational type in the evaluator |
-| `x²`, `x³`, `x⁻¹`, `x!` | one-key operations | all expressible today as `^2`, `^3`, `^-1`; factorial is missing |
-| constants `π` and `e` | two-key operations | `pi` is accepted when typed, but no key emits it |
-| `sinh cosh tanh` and inverses | second page of the trig keys | not implemented |
+| fractions (`a b/c`), mixed numbers, S-D toggle | standard on the device | needs a rational type in the evaluator and a two-line display |
+| `x²`, `x³`, `x⁻¹` | one-key operations | expressible as `^2`, `^3`, `^-1`; no dedicated keys yet |
 | `Abs`, `Ran#`, `Rnd` | secondary functions | not implemented |
 | a 6×8 donor keymap | the current rig is 4×4 plus five buttons | `docs/hardware.md`; `KEY TEST` prints row/col so the map can be measured |

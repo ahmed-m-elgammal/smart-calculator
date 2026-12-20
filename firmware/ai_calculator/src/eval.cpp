@@ -86,6 +86,18 @@ double applyFunc(const char* name, int nameLen, double x, Ctx& c) {
     if (x <= 0) { c.fail(EvalError::kDomain); return 0; }
     return log(x);
   }
+  if (!strcmp(buf, "sinh")) return sinh(x);
+  if (!strcmp(buf, "cosh")) return cosh(x);
+  if (!strcmp(buf, "tanh")) return tanh(x);
+  if (!strcmp(buf, "asinh")) return asinh(x);
+  if (!strcmp(buf, "acosh")) {
+    if (x < 1) { c.fail(EvalError::kDomain); return 0; }
+    return acosh(x);
+  }
+  if (!strcmp(buf, "atanh")) {
+    if (x <= -1 || x >= 1) { c.fail(EvalError::kDomain); return 0; }
+    return atanh(x);
+  }
   if (!strcmp(buf, "abs")) return fabs(x);
   if (!strcmp(buf, "exp")) return exp(x);
   if (!strcmp(buf, "floor")) return floor(x);
@@ -157,6 +169,19 @@ double parsePower(Ctx& c) {
   if (*c.p == '%') {
     ++c.p;
     base /= 100.0;
+  }
+  // x! binds tighter than ^, like the real key.
+  skipSpace(c);
+  while (*c.p == '!') {
+    ++c.p;
+    if (base < 0 || base > 170 || base != floor(base)) {
+      c.fail(EvalError::kDomain);
+      return 0;
+    }
+    double f = 1;
+    for (int i = 2; i <= (int)base; ++i) f *= i;
+    base = f;
+    skipSpace(c);
   }
   skipSpace(c);
   if (*c.p == '^') {

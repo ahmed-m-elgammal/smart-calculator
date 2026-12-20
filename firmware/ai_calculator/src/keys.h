@@ -13,6 +13,10 @@ enum class Key : unsigned char {
   kAI,      // open the ask prompt
   kMode,    // settings / angle toggle
   kSin, kCos, kTan, kLog, kLn, kSqrt, kParenOpen, kParenClose,
+  kSinh, kCosh, kTanh,     // hyperbolic, second page of the trig keys
+  kPi, kE,                 // constants, as numbers
+  kFact,                   // x!
+  kSto, kRcl, kMPlus, kMMinus,  // memory
   kCount
 };
 

@@ -27,6 +27,16 @@ const char* keyName(Key k) {
     case Key::kRight: return "RIGHT";
     case Key::kUp: return "UP";
     case Key::kDown: return "DOWN";
+    case Key::kSinh: return "SINH";
+    case Key::kCosh: return "COSH";
+    case Key::kTanh: return "TANH";
+    case Key::kPi: return "PI";
+    case Key::kE: return "E";
+    case Key::kFact: return "!";
+    case Key::kSto: return "STO";
+    case Key::kRcl: return "RCL";
+    case Key::kMPlus: return "M+";
+    case Key::kMMinus: return "M-";
     case Key::kAI: return "AI";
     case Key::kMode: return "MODE";
     case Key::kSin: return "sin";

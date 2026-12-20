@@ -17,6 +17,8 @@ static const Key kKeys[] = {
     Key::kDot, Key::kAdd, Key::kSub, Key::kMul, Key::kDiv, Key::kPow, Key::kPercent, Key::kEq,
     Key::kAC, Key::kDel, Key::kLeft, Key::kRight, Key::kUp, Key::kDown, Key::kAI, Key::kMode,
     Key::kSin, Key::kSqrt, Key::kParenOpen, Key::kParenClose,
+    Key::kSinh, Key::kCosh, Key::kTanh, Key::kPi, Key::kE, Key::kFact,
+    Key::kSto, Key::kRcl, Key::kMPlus, Key::kMMinus,
 };
 static const int kKeyCount = (int)(sizeof(kKeys) / sizeof(kKeys[0]));
 

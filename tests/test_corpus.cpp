@@ -156,6 +156,45 @@ int main() {
   err("", EvalError::kSyntax);
   err("1++2", EvalError::kSyntax);
 
+
+  // ---- factorial ----------------------------------------------------------
+  num("0!", D, 1);
+  num("1!", D, 1);
+  num("5!", D, 120);
+  num("10!", D, 3628800);
+  num("69!", D, 1.7112245242814131e98);
+  num("3!^2", D, 36);        // ! binds tighter than ^
+  num("2^3!", D, 64);        // 3! = 6, so 2^6
+  num("(2+3)!", D, 120);
+  err("171!", EvalError::kDomain);
+  err("(-1)!", EvalError::kDomain);
+  err("2.5!", EvalError::kDomain);
+
+  // ---- hyperbolic ---------------------------------------------------------
+  num("sinh(0)", D, 0);
+  num("cosh(0)", D, 1);
+  num("tanh(0)", D, 0);
+  num("sinh(1)", D, 1.1752011936438014);
+  num("cosh(1)", D, 1.5430806348152437);
+  num("tanh(1)", D, 0.76159415595576485);
+  num("asinh(1)", D, 0.88137358701954305);
+  num("acosh(1)", D, 0);
+  num("atanh(0.5)", D, 0.54930614433405485);
+  err("acosh(0.5)", EvalError::kDomain);
+  err("atanh(1)", EvalError::kDomain);
+
+  // ---- constants behave as numbers, not as text --------------------------
+  num("2*pi", D, 6.2831853071795865);
+  num("pi/2", D, 1.5707963267948966);
+  num("e", D, 2.7182818284590452);
+  num("e^2", D, 7.3890560989306502);
+  num("ln(e)", D, 1);
+  num("sin(pi/2)", R, 1);          // in DEG the same expression is 0.0274, as on the device
+  num("sin(pi/2)", D, 0.027412133592044295);
+  num("pi-pi", D, 0);
+  str("pi", D, "3.141592654");
+  str("e", D, "2.718281828");
+
   printf("\n%d passed, %d failed\n", g_pass, g_fail);
   return g_fail == 0 ? 0 : 1;
 }
