@@ -14,6 +14,9 @@ namespace calc {
 bool hasArabic(const char* utf8);
 
 constexpr int kArabicMaxLines = 48;
+// One line cannot hold more than this on a 312 px body at a 4 px minimum
+// advance; the bound keeps the reorder buffer off the heap.
+constexpr int kArabicMaxLineCps = 128;
 struct ArabicLines {
   int count;
   int start[kArabicMaxLines];

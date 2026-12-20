@@ -58,30 +58,36 @@ int arabicLayout(const char* utf8, int maxWidth, ArabicLines* out) {
     int vn = arabicVisualFrom(para, paraLen, visual, 512);
     paraLen = 0;
     if (vn < 0) return false;
-    int i = 0;
-    while (i < vn) {
+    const int firstLine = out->count;
+    // visual[] runs left to right, so the paragraph begins at the END of the
+    // buffer. Walk it backwards: that way each chunk is measured from the
+    // paragraph's own start, which is where a line actually begins, and the
+    // chunk itself is already in the order it must be drawn.
+    int i = vn - 1;
+    while (i >= 0) {
       if (out->count >= kArabicMaxLines) return false;
       int width = 0;
       int lastSpace = -1;
-      int j = i;
-      while (j < vn) {
-        int w = advanceOf(visual[j]);
-        if (width + w > maxWidth) break;
+      int s = i;
+      while (s >= 0) {
+        int w = advanceOf(visual[s]);
+        if (width + w > maxWidth && width > 0) break;
         width += w;
-        if (visual[j] == ' ') lastSpace = j;
-        ++j;
+        if (visual[s] == ' ') lastSpace = s;
+        --s;
       }
-      int end = j;
-      if (j < vn && lastSpace > i) end = lastSpace;
-      if (end == i) end = i + 1;  // never stall on a single wide glyph
-      if (n + (end - i) >= (int)(sizeof(out->cps) / sizeof(out->cps[0]))) return false;
+      int first = s + 1;
+      if (s >= 0 && lastSpace >= first) first = lastSpace + 1;
+      if (first > i) first = i;  // never stall on a single wide glyph
+      if (n + (i - first + 1) >= (int)(sizeof(out->cps) / sizeof(out->cps[0]))) return false;
       out->start[out->count] = n;
-      out->len[out->count] = end - i;
-      for (int k = i; k < end; ++k) out->cps[n++] = visual[k];
+      out->len[out->count] = i - first + 1;
+      for (int k = first; k <= i; ++k) out->cps[n++] = visual[k];
       ++out->count;
-      i = end;
-      while (i < vn && visual[i] == ' ') ++i;
+      i = first - 1;
+      while (i >= 0 && visual[i] == ' ') --i;
     }
+    (void)firstLine;
     return true;
   };
 

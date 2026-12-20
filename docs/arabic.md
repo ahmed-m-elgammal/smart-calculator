@@ -83,21 +83,34 @@ Stated plainly, because this is not finished:
 ## Drawing and paging (measured)
 
 The answer panel draws Arabic itself, not through the Latin 6x8 cell grid, because a
-cell grid cannot join letters. `arabic_draw.cpp` lays the shaped run out on the real
-pixel width of the body (312 px) and blits each presentation-form glyph from the baked
-`arabic_font` table.
+cell grid cannot join letters. `arabic_draw.cpp` shapes the paragraph, lays the run out
+on the real pixel width of the body (312 px), wraps it, and blits each presentation form
+from the baked `arabic_font` table.
 
 | | Latin | Arabic |
 |---|---|---|
-| Face | 6x8, 2x (12x16) | Amiri 15 px, baked, 141 glyphs, 2,114 B |
-| Line box | 16 px | 19 px |
+| Face | 6x8, 2x (12x16) | Noto Sans Arabic UI Bold, 19 px, 141 glyphs, 3,531 B |
+| Line box | 16 px | 20 px |
 | Rows per page | 9 | 4 |
-| Chars per line (measured) | ~39 | ~55 |
+| Chars per line (measured) | ~39 | ~25 |
 
-Frames: `docs/images/answer-arabic.png` (short answer), `docs/images/answer-arabic-long.png`
-(275 characters, 4 lines, one page).
+Why this face and this size: the first bake used Amiri, a book naskh, at 15 px. Its
+hairlines fall between pixels on a one-bit panel, so the letters came out as fragments
+at every ink threshold. A face drawn for small UI sizes holds together because its stems
+are two pixels wide at 19 px, and 19 px is the size where a native reader reads the
+sentence rather than reconstructs it. The cost is density: 4 rows a page instead of 9.
 
-The face is baked from Amiri with the ink threshold at 190/255 rather than 128: Amiri is a
-thin naskh and at a 128 threshold most stems at LCD size fall in the grey band and drop
-out, which reads as fragments. No dilation is applied, because one pixel of growth on a
-15 px face closes the counters.
+Wrapping runs from the paragraph's own start, not from the visual buffer's left edge: the
+visual buffer is the reversed paragraph, so measuring from its left would break lines at
+the wrong word and hand the first line the paragraph's tail.
+
+Frames: `docs/images/answer-arabic.png` (one sentence at real size),
+`docs/images/answer-arabic-long.png` (275 characters, paging).
+
+### Gaps
+
+- Brackets inside an Arabic answer keep their Latin orientation: they are bidi-neutral and
+  the run splitter gives them their own run. Parentheses in a numeric expression in Arabic
+  text read as `)2+3(` would on paper, not mirrored.
+- No kashida justification: lines are right-flush and ragged on the left, which is what a
+  calculator should do anyway.

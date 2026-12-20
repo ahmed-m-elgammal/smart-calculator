@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Bake the Arabic bitmap font used by the panel.
 
-Source face: Amiri 1.000 by Khaled Hosny, SIL Open Font License 1.1. The
-licence is in third_party/amiri/OFL.txt and is shipped with the firmware.
+Source face: Noto Sans Arabic UI Bold, SIL Open Font License 1.1. The licence
+is in third_party/noto/OFL.txt and is shipped with the firmware.
+
+A book naskh (Amiri, the previous face) has hairlines that fall between pixels
+on a one-bit panel: at 15 px the letters bake as fragments, however the ink
+threshold is set. This face is drawn for small UI sizes, and at 19 px its stems
+are two pixels wide, which survives the bake.
 
 The font contains the Arabic presentation forms (U+FE70..U+FEFC), which is
 exactly what src/arabic.cpp produces after joining. Baking those code points
@@ -25,22 +30,32 @@ OUT = "firmware/ai_calculator/src/arabic_font.h"
 CODEPOINTS = [cp for cp in range(0xFE70, 0xFEFD)]
 
 
-def load_face(size):
-    path = "/tmp/Amiri-Regular.ttf"
-    if not os.path.exists(path):
-        import zipfile
-        urllib.request.urlretrieve(FONT_URL, "/tmp/amiri.zip")
-        with zipfile.ZipFile("/tmp/amiri.zip") as z:
-            open(path, "wb").write(z.read("Amiri-1.000/Amiri-Regular.ttf"))
+def load_face(size, path=None):
+    """Open the face. A book naskh such as Amiri has hairlines that fall between
+    pixels on a one-bit panel, so a UI face built for small sizes is preferred:
+    pass --face with a bold or medium face and the stems survive the bake."""
+    if path is None:
+        path = "/tmp/Amiri-Regular.ttf"
+        if not os.path.exists(path):
+            import zipfile
+            urllib.request.urlretrieve(FONT_URL, "/tmp/amiri.zip")
+            with zipfile.ZipFile("/tmp/amiri.zip") as z:
+                open(path, "wb").write(z.read("Amiri-1.000/Amiri-Regular.ttf"))
     return ImageFont.truetype(path, size)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--size", type=int, default=13, help="pixel size of the face")
+    ap.add_argument("--size", type=int, default=19, help="pixel size of the face")
+    ap.add_argument("--face", default="third_party/noto/NotoSansArabicUI-Bold.ttf",
+                    help="path to the .ttf to bake")
+    ap.add_argument("--threshold", type=int, default=120,
+                    help="ink cutoff 0-255; lower is thinner, higher is fatter")
+    ap.add_argument("--name", default="Noto Sans Arabic UI Bold 19 px",
+                    help="face name written into the header")
     args = ap.parse_args()
 
-    font = load_face(args.size)
+    font = load_face(args.size, args.face)
     ascent, descent = font.getmetrics()
     line_h = ascent + descent
 
@@ -60,7 +75,7 @@ def main():
         # Amiri is a thin naskh: at LCD sizes most stems fall between 128 and
         # 210 grey, so a 128 threshold drops half of every letter and the text
         # reads as fragments. Take the grey, then thicken by one pixel.
-        mask = img.point(lambda v: 255 if v < 190 else 0)
+        mask = img.point(lambda v: 255 if v < args.threshold else 0)
         bbox = mask.getbbox()
         if not bbox:
             continue
@@ -81,7 +96,7 @@ def main():
         glyphs.append((cp, w, h, adv, rows, stride))
 
     with open(OUT, "w") as f:
-        f.write("// Arabic presentation forms, baked from Amiri 1.000 (SIL OFL 1.1).\n")
+        f.write("// Arabic presentation forms, baked from %s (SIL OFL 1.1).\n" % args.name)
         f.write("// Regenerate with tools/make_arabic_font.py. Do not edit by hand.\n")
         f.write("#pragma once\n#include <stdint.h>\n\n")
         f.write("namespace calc {\nnamespace arabic_font {\n\n")

@@ -81,19 +81,6 @@ bool isMirrored(uint32_t cp) {
          cp == '<' || cp == '>';
 }
 
-uint32_t mirror(uint32_t cp) {
-  switch (cp) {
-    case '(': return ')';
-    case ')': return '(';
-    case '[': return ']';
-    case ']': return '[';
-    case '{': return '}';
-    case '}': return '{';
-    case '<': return '>';
-    case '>': return '<';
-    default: return cp;
-  }
-}
 
 }  // namespace
 
