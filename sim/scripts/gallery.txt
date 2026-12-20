@@ -1,0 +1,84 @@
+# Every screen, photographed from the firmware's own framebuffer.
+# "key ac" is a safe go-home from any screen; then ai opens Ask and = sends.
+screen boot
+wait 700
+shot 01-boot
+key ac
+wait 100
+shot 02-home-empty
+key 2
+key plus
+key 3
+key mul
+key 4
+key eq
+shot 03-home-calc
+key ai
+shot 04-ask
+key 4
+key 4
+key 5
+key 5
+key 6
+key 6
+shot 05-ask-typed
+modelhold on
+key eq
+wait 400
+state
+shot 06-thinking
+key ac
+modelhold off
+state
+key ai
+fixture long
+state
+key eq
+wait 100
+state
+shot 07-answer-long-p1
+key down
+shot 08-answer-long-p2
+key down
+key down
+shot 09-answer-long-p4
+key ac
+http 429
+key ai
+key eq
+wait 100
+state
+shot 10-error-429
+key ac
+wifi down
+key ai
+key eq
+wait 100
+state
+shot 11-error-nowifi
+key ac
+wifi up
+http ok
+screen settings
+shot 12-settings
+key ac
+fixture trunc
+key ai
+key eq
+wait 100
+state
+shot 13-truncated
+key ac
+fixture unicode
+key ai
+key eq
+wait 100
+shot 14-unicode
+key ac
+fixture long
+key ai
+key eq
+wait 100
+bench full
+key ac
+bench type

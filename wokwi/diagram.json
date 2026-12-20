@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "author": "AI-991",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -140,
+      "left": 260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-membrane-keypad",
+      "id": "kbd",
+      "top": 270,
+      "left": 250,
+      "attrs": {
+        "keys": "[\"1\",\"2\",\"3\",\"+\",\"4\",\"5\",\"6\",\"-\",\"7\",\"8\",\"9\",\"*\",\"AC\",\"0\",\"=\",\"/\"]"
+      }
+    },
+    { "type": "wokwi-pushbutton", "id": "btnAI", "top": 20, "left": 420, "attrs": { "color": "green", "label": "AI" } },
+    { "type": "wokwi-pushbutton", "id": "btnDel", "top": 70, "left": 420, "attrs": { "color": "red", "label": "DEL" } },
+    { "type": "wokwi-pushbutton", "id": "btnUp", "top": 120, "left": 420, "attrs": { "color": "blue", "label": "UP" } },
+    { "type": "wokwi-pushbutton", "id": "btnDown", "top": 170, "left": 420, "attrs": { "color": "blue", "label": "DN" } },
+    { "type": "wokwi-pushbutton", "id": "btnMode", "top": 220, "left": 420, "attrs": { "color": "orange", "label": "MODE" } }
+  ],
+  "connections": [
+    [ "esp:3V3", "lcd:VCC", "red", [] ],
+    [ "esp:3V3", "lcd:LED", "red", [] ],
+    [ "esp:GND.1", "lcd:GND", "black", [] ],
+    [ "esp:5", "lcd:CS", "green", [] ],
+    [ "esp:2", "lcd:D/C", "green", [] ],
+    [ "esp:23", "lcd:MOSI", "green", [] ],
+    [ "esp:18", "lcd:SCK", "green", [] ],
+
+    [ "esp:32", "kbd:R1", "purple", [] ],
+    [ "esp:33", "kbd:R2", "purple", [] ],
+    [ "esp:25", "kbd:R3", "purple", [] ],
+    [ "esp:26", "kbd:R4", "purple", [] ],
+    [ "esp:27", "kbd:C1", "purple", [] ],
+    [ "esp:14", "kbd:C2", "purple", [] ],
+    [ "esp:12", "kbd:C3", "purple", [] ],
+    [ "esp:13", "kbd:C4", "purple", [] ],
+
+    [ "esp:4", "btnAI:1.l", "green", [] ],
+    [ "esp:16", "btnDel:1.l", "red", [] ],
+    [ "esp:17", "btnUp:1.l", "blue", [] ],
+    [ "esp:21", "btnDown:1.l", "blue", [] ],
+    [ "esp:22", "btnMode:1.l", "orange", [] ],
+    [ "esp:GND.2", "btnAI:2.l", "black", [] ],
+    [ "esp:GND.2", "btnDel:2.l", "black", [] ],
+    [ "esp:GND.2", "btnUp:2.l", "black", [] ],
+    [ "esp:GND.2", "btnDown:2.l", "black", [] ],
+    [ "esp:GND.2", "btnMode:2.l", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,33 @@
+key ac
+key 2
+key plus
+key 3
+key mul
+key 4
+key eq
+shot 01-home
+ascii 01-home
+bench
+key ai
+wait 50
+shot 02-ask
+key 4
+key 4
+key 5
+key 5
+key 6
+key 6
+shot 03-ask-typed
+fixture math
+key eq
+wait 200
+shot 04-answer
+ascii 04-answer
+bench
+key down
+shot 05-answer-p2
+key ac
+key mode
+shot 06-settings
+key ac
+bench type

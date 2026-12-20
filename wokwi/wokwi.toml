@@ -1,0 +1,6 @@
+# Run this project in the Wokwi simulator (VS Code extension or wokwi-cli).
+# Build the firmware first:  ./tools/build.sh wokwi
+[wokwi]
+version = 1
+firmware = "firmware.bin"
+elf = "firmware.elf"

@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host:
+    name: host tests and simulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ./tools/build.sh host
+      - name: Unit tests
+        run: ./build/test_core
+      - name: Render every screen
+        run: |
+          ./build/sim sim/scripts/gallery.txt
+          ./tools/frames.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames
+          path: build/frames/*.png
+
+  firmware:
+    name: esp32 firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compile
+        run: |
+          mkdir -p build/esp32
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build/esp32 firmware/ai_calculator
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            build/esp32/ai_calculator.ino.bin
+            build/esp32/ai_calculator.ino.elf

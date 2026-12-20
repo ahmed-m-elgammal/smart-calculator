@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Build everything, or one target. Usage: ./tools/build.sh [host|esp32|wokwi|all]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+SRC=firmware/ai_calculator/src
+COMMON="$SRC/app.cpp $SRC/canvas.cpp $SRC/eval.cpp $SRC/textwrap.cpp \
+        $SRC/keypad.cpp $SRC/keys.cpp $SRC/model.cpp $SRC/providers.cpp \
+        $SRC/jsoncap.cpp $SRC/config_store.cpp"
+
+host() {
+  mkdir -p build/frames
+  g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -o build/sim \
+      sim/main.cpp sim/hal_host.cpp $COMMON
+  g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -o build/test_core \
+      tests/test_core.cpp $SRC/eval.cpp $SRC/textwrap.cpp $SRC/canvas.cpp $SRC/jsoncap.cpp
+  echo "host build ok: build/sim, build/test_core"
+}
+
+esp32() {
+  # arduino-cli is the only build dependency. Install: https://arduino.github.io/arduino-cli/
+  arduino-cli core install esp32:esp32 \
+      --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+  mkdir -p build/esp32
+  arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build/esp32 firmware/ai_calculator
+  echo "esp32 build ok: build/esp32/ai_calculator.ino.bin"
+}
+
+wokwi() {
+  esp32
+  cp build/esp32/ai_calculator.ino.bin wokwi/firmware.bin
+  cp build/esp32/ai_calculator.ino.elf wokwi/firmware.elf
+  echo "wokwi build ok: open wokwi/ in VS Code with the Wokwi extension"
+}
+
+case "${1:-all}" in
+  host)  host ;;
+  esp32) esp32 ;;
+  wokwi) wokwi ;;
+  all)   host; esp32; cp build/esp32/ai_calculator.ino.bin wokwi/firmware.bin
+         cp build/esp32/ai_calculator.ino.elf wokwi/firmware.elf ;;
+  *) echo "usage: $0 [host|esp32|wokwi|all]"; exit 1 ;;
+esac
