@@ -29,6 +29,8 @@ uint32_t g_bytesPushed = 0;
 uint32_t g_bands = 0;
 uint32_t g_flushCount = 0;
 
+bool g_wireGemini = true;
+
 char g_fixtureBuf[32] = "math";
 const char* g_fixture = g_fixtureBuf;
 bool g_holdModel = false;
@@ -162,9 +164,10 @@ void fillBody(char* buf, int size, const char* text) {
     }
   }
   esc[o] = '\0';
-  bool gemini = true;
+  bool gemini = g_wireGemini;
   const char* env = getenv("CALC_SIM_WIRE");
   if (env && !strcmp(env, "openai")) gemini = false;
+  if (env && !strcmp(env, "gemini")) gemini = true;
   if (gemini) {
     snprintf(buf, (size_t)size,
              "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"%s\"}],\"role\":\"model\"},"
@@ -228,6 +231,8 @@ void simSetClock(bool valid, int hh, int mm) {
   g_hh = hh;
   g_mm = mm;
 }
+void simSetWire(bool gemini) { g_wireGemini = gemini; }
+
 void simSetFixture(const char* name) {
   snprintf(g_fixtureBuf, sizeof(g_fixtureBuf), "%s", name ? name : "math");
   g_fixture = g_fixtureBuf;

@@ -35,3 +35,17 @@ Built and verified on 20 December 2026.
 2. Push to the repo, let the GitHub Action build the firmware on every commit.
 3. Buy the dev board and the 2.8" panel (820 EGP) and get a real frame number.
 4. Measure the donor's matrix, then buy the donor.
+
+## UI restyle (20 Dec)
+
+The screens now follow the reference photograph: paper sampled at rgb(198,204,190)
+and ink at rgb(44,48,50), a status bar with the reference's left block (mode
+marks, SCI, i) and right block (play mark, signal bars, percentage, battery),
+and a ChatGPT splash (the knot, the wordmark, a dash and five dots) used for
+both boot and thinking. The knot is a rasterised trace of the simple-icons path,
+40x40, in `firmware/ai_calculator/src/assets.h`; regenerate it with
+`tools/make_assets.py`.
+
+The gallery script now pins `provider gemini` before it runs, because the
+simulator's canned reply is Gemini-shaped and `sim/devconfig.ini` (git-ignored)
+keeps whatever provider you last selected.

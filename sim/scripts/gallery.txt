@@ -1,5 +1,6 @@
 # Every screen, photographed from the firmware's own framebuffer.
 # "key ac" is a safe go-home from any screen; then ai opens Ask and = sends.
+provider gemini
 screen boot
 wait 700
 shot 01-boot

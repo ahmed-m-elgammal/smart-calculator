@@ -11,6 +11,7 @@
 #include "../firmware/ai_calculator/src/config.h"
 #include "../firmware/ai_calculator/src/keypad.h"
 #include "../firmware/ai_calculator/src/platform.h"
+#include "../firmware/ai_calculator/src/providers.h"
 #include "sim_api.h"
 
 using namespace calc;
@@ -159,6 +160,20 @@ int main(int argc, char** argv) {
       else if (!strcmp(a1, "empty")) mode = 4;
       else if (!strcmp(a1, "401")) mode = 5;
       simSetHttpMode(mode);
+    } else if (!strcmp(cmd, "provider")) {
+      // Same path the serial console takes: switch provider, keep the key.
+      DeviceConfig cfg = g_app.config();
+      snprintf(cfg.provider, sizeof(cfg.provider), "%s", a1);
+      const ProviderPreset* p = providerById(a1);
+      if (p) {
+        snprintf(cfg.model, sizeof(cfg.model), "%s", p->defaultModel);
+        simSetWire(p->wire == Wire::kGemini);
+      }
+      g_app.setConfig(cfg);
+      g_app.saveConfig();
+      g_app.tick(simNow());
+      g_app.render(g_canvas);
+      printf("provider: %s model=%s\n", cfg.provider, cfg.model);
     } else if (!strcmp(cmd, "fixture")) {
       simSetFixture(a1);
     } else if (!strcmp(cmd, "battery")) {

@@ -40,6 +40,7 @@ class App {
   void drawSettings(Canvas& c);
   void drawWiring(Canvas& c);
   void drawBoot(Canvas& c);
+  void drawSplash(Canvas& c, int filledDots);
 
   void handleHome(Key k, bool longPress);
   void handleAsk(Key k, bool longPress);

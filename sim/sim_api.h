@@ -11,6 +11,7 @@ void simSetWifi(bool up);
 void simSetBattery(int pct);
 void simSetClock(bool valid, int hh, int mm);
 void simSetFixture(const char* name);
+void simSetWire(bool gemini);
 void simSetHoldModel(bool hold);
 void simSetHttpMode(int mode);
 void simResetStats();

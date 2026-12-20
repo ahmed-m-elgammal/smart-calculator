@@ -5,6 +5,24 @@ shell, the keys and the weight are a real calculator; behind the glass an ESP32
 draws a chat terminal on a 320x111 strip of a 2.8" TFT and answers questions
 through whichever model API you point it at.
 
+## What it looks like
+
+The target is a Casio fx-991EX-class shell with a 320x111 LCD window. Everything
+below the first photo is the firmware's own framebuffer, captured by the desktop
+build, not a mock-up.
+
+| The device this copies | The firmware's splash |
+|:--:|:--:|
+| <img src="docs/images/reference-screen.jpg" width="300"> | <img src="docs/images/splash.png" width="480"> |
+
+| Home | Ask |
+|:--:|:--:|
+| <img src="docs/images/home-calc.png"> | <img src="docs/images/ask.png"> |
+| **Thinking** | **Answer, page 1 of 4** |
+| <img src="docs/images/thinking.png"> | <img src="docs/images/answer.png"> |
+| **Provider said no** | **Settings** |
+| <img src="docs/images/error.png"> | <img src="docs/images/settings.png"> |
+
 Two things make this build different from a demo:
 
 - **The UI is a calculator, not a dev board.** Light LCD-green paper, dark dot

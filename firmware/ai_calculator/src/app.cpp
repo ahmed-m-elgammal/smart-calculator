@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "assets.h"
 #include "config.h"
 #include "platform.h"
 #include "providers.h"
@@ -57,8 +58,8 @@ void drawWifiIcon(Canvas& c, int x, int y, bool up, int rssi) {
 }
 
 void drawBatteryIcon(Canvas& c, int x, int y, int pct, bool charging) {
-  c.strokeRect(x, y, 12, 7, theme::kInk);
-  c.fillRect(x + 12, y + 2, 2, 3, theme::kInk);
+  c.strokeRect(x, y, 11, 7, theme::kInk);
+  c.fillRect(x + 11, y + 2, 2, 3, theme::kInk);
   int w = (pct * 8) / 100;
   if (w < 1) w = 1;
   if (w > 8) w = 8;
@@ -452,25 +453,24 @@ void App::tick(uint32_t nowMs) {
 
 void App::drawStatusBar(Canvas& c) {
   c.fillRect(0, 0, kWidth, kStatusH, theme::kPaper);
-  c.text(3, 1, "AI-991", 1, theme::kInk);
 
-  bool up = plat_wifi_up();
-  drawWifiIcon(c, 57, 1, up, plat_wifi_rssi());
+  // Left block, as on the reference device: two mode marks, "SCI", "i".
+  c.fillRect(4, 3, 3, 5, theme::kInk);
+  c.fillRect(9, 3, 3, 5, theme::kInk);
+  c.text(16, 1, "SCI", 1, theme::kInk);
+  c.text(44, 1, "i", 1, theme::kInkDim);
 
-  const ProviderPreset* p = providerById(cfg_.provider);
-  c.text(74, 1, p ? p->label : "----", 1, up ? theme::kInkDim : theme::kRule);
+  // Right block: play mark, a small block, signal bars, percentage, battery.
+  for (int i = 0; i < 4; ++i) c.hline(239 + i, 2 + i, 8 - i * 2, theme::kInk);
+  c.fillRect(252, 3, 4, 5, theme::kInk);
+  drawWifiIcon(c, 262, 1, plat_wifi_up(), plat_wifi_rssi());
 
   char buf[16];
-  int hh = 0, mm = 0;
-  if (plat_clock_hm(&hh, &mm)) snprintf(buf, sizeof(buf), "%02d:%02d", hh, mm);
-  else snprintf(buf, sizeof(buf), "--:--");
-  c.text(234, 1, buf, 1, theme::kInk);
+  snprintf(buf, sizeof(buf), "%d%%", plat_battery_percent());
+  c.text(300 - (int)strlen(buf) * 8, 1, buf, 1, theme::kInk);
+  drawBatteryIcon(c, 303, 2, plat_battery_percent(), plat_battery_charging());
 
-  snprintf(buf, sizeof(buf), "%3d%%", plat_battery_percent());
-  c.text(272, 1, buf, 1, theme::kInk);
-  drawBatteryIcon(c, 305, 2, plat_battery_percent(), plat_battery_charging());
-
-  c.hline(0, kStatusH, kWidth, theme::kRule);
+  c.hline(0, kStatusH - 1, kWidth, theme::kRule);
 }
 
 void App::drawHint(Canvas& c, const char* left, const char* right, uint16_t leftColor) {
@@ -537,23 +537,10 @@ void App::drawAsk(Canvas& c) {
 }
 
 void App::drawThinking(Canvas& c) {
-  c.fillRect(0, kBodyTop, kWidth, kHeight - kBodyTop, theme::kPaper);
-
-  char msg[32] = "thinking";
-  int dots = (int)((nowMs_ / 300) % 4);
-  for (int i = 0; i < dots; ++i) strcat(msg, ".");
-  int w = (int)strlen(msg) * 16;
-  c.text((kWidth - w) / 2, kBodyTop + 16, msg, 2, theme::kInk);
-
-  const ProviderPreset* p = providerById(cfg_.provider);
-  const char* sub = p ? p->label : "";
-  c.text((kWidth - (int)strlen(sub) * 8) / 2, kBodyTop + 44, sub, 1, theme::kInkDim);
-
-  char t[24];
-  snprintf(t, sizeof(t), "%lus", (unsigned long)((nowMs_ - screenSince_) / 1000));
-  c.text((kWidth - (int)strlen(t) * 8) / 2, kBodyTop + 58, t, 1, theme::kInkDim);
-
-  drawHint(c, "AC cancel", "", theme::kInkDim);
+  // Same splash, dots cycling: the reference device shows exactly this while
+  // it waits, so there is no separate "thinking" screen to learn.
+  int dots = (int)((nowMs_ / 220) % 6);
+  drawSplash(c, dots);
 }
 
 void App::drawAnswer(Canvas& c) {
@@ -628,28 +615,39 @@ void App::drawWiring(Canvas& c) {
   drawHint(c, "press keys to map the donor", "AC exit", theme::kInkDim);
 }
 
+void App::drawSplash(Canvas& c, int filledDots) {
+  c.fillRect(0, kBodyTop, kWidth, kHeight - kBodyTop, theme::kPaper);
+
+  const int mx = 70;
+  const int my = 26;
+  c.bitmap(mx, my, kMarkW, kMarkH, kMarkBits, theme::kInk);
+  c.bitmap(mx + kMarkW + 14, my + 8, kWordW, kWordH, kWordBits, theme::kInk);
+
+  // The reference shows a long dash then five round dots under the wordmark.
+  c.fillRect(mx + 54, 76, 14, 3, theme::kInk);
+  for (int i = 0; i < 5; ++i) {
+    int dx = mx + 76 + i * 17;
+    if (i < filledDots) {
+      c.fillRect(dx, 75, 4, 4, theme::kInk);
+    } else {
+      c.strokeRect(dx, 75, 4, 4, theme::kRule);
+    }
+  }
+}
+
 void App::drawBoot(Canvas& c) {
-  c.clear(theme::kPaper);
-  c.text((kWidth - 6 * 24) / 2, 24, "AI-991", 3, theme::kInk);
-  const char* sub = "ESP32 pocket terminal";
-  c.text((kWidth - (int)strlen(sub) * 8) / 2, 58, sub, 1, theme::kInkDim);
-
   uint32_t elapsed = nowMs_ - screenSince_;
-  int pct = (int)((elapsed * 100) / 1200);
-  if (pct > 100) pct = 100;
-  int bw = 200;
-  int bx = (kWidth - bw) / 2;
-  c.strokeRect(bx, 76, bw, 7, theme::kInk);
-  c.fillRect(bx + 1, 77, (bw - 2) * pct / 100, 5, theme::kAccent);
-
-  char v[24];
-  snprintf(v, sizeof(v), "v%s", CALC_VERSION);
-  c.text((kWidth - (int)strlen(v) * 8) / 2, 92, v, 1, theme::kRule);
+  int dots = (int)((elapsed * 5) / 900);
+  if (dots > 5) dots = 5;
+  drawSplash(c, dots);
 }
 
 void App::render(Canvas& c) {
   switch (screen_) {
-    case Screen::kBoot: drawBoot(c); break;
+    case Screen::kBoot:
+      drawStatusBar(c);
+      drawBoot(c);
+      break;
     case Screen::kHome: drawStatusBar(c); drawHome(c); break;
     case Screen::kAsk: drawStatusBar(c); drawAsk(c); break;
     case Screen::kThinking: drawStatusBar(c); drawThinking(c); break;
