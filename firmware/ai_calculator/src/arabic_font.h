@@ -8,11 +8,12 @@ namespace arabic_font {
 
 constexpr int kSize = 19;
 constexpr int kLineHeight = 20;
-constexpr int kGlyphCount = 141;
+constexpr int kGlyphCount = 142;
 
 struct Glyph { uint16_t cp; uint8_t w, h, advance, stride; uint16_t offset; };
 
 static const Glyph kGlyphs[] = {
+  {0x0020, 0, 0, 5, 0, 0},
   {0xFE70, 4, 5, 6, 1, 0},
   {0xFE71, 7, 16, 6, 1, 5},
   {0xFE72, 5, 5, 6, 1, 21},

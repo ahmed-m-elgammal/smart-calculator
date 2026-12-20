@@ -107,6 +107,14 @@ the wrong word and hand the first line the paragraph's tail.
 Frames: `docs/images/answer-arabic.png` (one sentence at real size),
 `docs/images/answer-arabic-long.png` (275 characters, paging).
 
+### Spaces and the right margin
+
+The space is baked with the face (142 glyphs, one of them blank). Before that a space fell
+back to the Latin cell and advanced 16 px, so every word gap was three times too wide and a
+wrapped line started short of the right margin. Two smaller things keep the column straight:
+a line never ends on a space, and the rightmost glyph's own side bearing is not counted as
+ink. Measured across the three settings, every text line now ends 4 px from the panel edge.
+
 ### Latin and digits inside an Arabic answer
 
 Numbers and Latin words keep their own order and are drawn with the panel's 8x8 face at

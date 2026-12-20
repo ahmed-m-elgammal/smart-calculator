@@ -27,7 +27,10 @@ OUT = "firmware/ai_calculator/src/arabic_font.h"
 
 # The presentation forms, in code point order. Every form of every letter the
 # shaper can emit is here.
-CODEPOINTS = [cp for cp in range(0xFE70, 0xFEFD)]
+# The space is baked too: without it a space falls back to the Latin cell and
+# advances 16 px, which widens every word gap and pushes a wrapped line's start
+# away from the right margin.
+CODEPOINTS = [0x0020] + [cp for cp in range(0xFE70, 0xFEFD)]
 
 
 def load_face(size, path=None):
@@ -51,6 +54,8 @@ def main():
                     help="path to the .ttf to bake")
     ap.add_argument("--threshold", type=int, default=120,
                     help="ink cutoff 0-255; lower is thinner, higher is fatter")
+    ap.add_argument("--line-extra", type=int, default=0,
+                    help="pixels added under the tallest glyph, to let lines breathe")
     ap.add_argument("--name", default="Noto Sans Arabic UI Bold 19 px",
                     help="face name written into the header")
     args = ap.parse_args()
@@ -78,6 +83,9 @@ def main():
         mask = img.point(lambda v: 255 if v < args.threshold else 0)
         bbox = mask.getbbox()
         if not bbox:
+            # A blank glyph is still a glyph: the space has an advance and no
+            # ink, and dropping it makes the panel fall back to the Latin cell.
+            glyphs.append((cp, 0, 0, adv, [], 0))
             continue
         glyph = mask.crop(bbox)
         w, h = glyph.size
@@ -101,7 +109,8 @@ def main():
         f.write("#pragma once\n#include <stdint.h>\n\n")
         f.write("namespace calc {\nnamespace arabic_font {\n\n")
         f.write("constexpr int kSize = %d;\n" % args.size)
-        f.write("constexpr int kLineHeight = %d;\n" % (max(g[2] for g in glyphs) + 1))
+        f.write("constexpr int kLineHeight = %d;\n"
+                % (max(g[2] for g in glyphs) + 1 + args.line_extra))
         f.write("constexpr int kGlyphCount = %d;\n\n" % len(glyphs))
 
         offset = 0
@@ -113,6 +122,8 @@ def main():
         f.write("};\n\n")
         f.write("static const uint8_t kBits[] = {\n")
         for cp, w, h, adv, rows, stride in glyphs:
+            if not rows:
+                continue
             f.write("  " + ",".join("0x%02X" % b for b in rows) + ",\n")
         f.write("};\n\n")
         f.write("}  // namespace arabic_font\n}  // namespace calc\n")

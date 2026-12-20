@@ -91,6 +91,10 @@ int arabicLayout(const char* utf8, int maxWidth, ArabicLines* out) {
       int first = s + 1;
       if (s >= 0 && lastSpace >= first) first = lastSpace + 1;
       if (first > i) first = i;  // never stall on a single wide glyph
+      // A line does not end on a space: the space that separated it from the
+      // next line belongs to the break, and counting it would start the line
+      // short of the right margin.
+      while (i > first && visual[i] == ' ') --i;
       if (n + (i - first + 1) >= (int)(sizeof(out->cps) / sizeof(out->cps[0]))) return false;
       out->start[out->count] = n;
       out->len[out->count] = i - first + 1;
@@ -122,6 +126,13 @@ int arabicLineWidth(const ArabicLines& lines, int index) {
   if (index < 0 || index >= lines.count) return 0;
   int w = 0;
   for (int i = 0; i < lines.len[index]; ++i) w += advanceOf(lines.cps[lines.start[index] + i]);
+  // The rightmost glyph's own side bearing is not ink, so it should not count
+  // toward the margin: without this, every line starts a different distance
+  // from the right edge and the column looks ragged.
+  if (lines.len[index] > 0) {
+    const arabic_font::Glyph* last = findGlyph(lines.cps[lines.start[index] + lines.len[index] - 1]);
+    if (last && last->w && last->advance > last->w) w -= (last->advance - last->w);
+  }
   return w;
 }
 
