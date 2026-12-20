@@ -151,3 +151,26 @@ of Arabic), the layout stops, sets `truncated`, and the panel shows the same
 
 - No kashida justification: lines are right-flush and ragged on the left, which is what a
   calculator should do anyway.
+
+### A dedicated pixel face, as a sample
+
+`docs/images/arabic-pixel-face.png` puts the shipped face next to a real pixel face on the
+same two lines of the same answer, with the same word at 4x below.
+
+| | shipped | pixel face |
+|---|---|---|
+| Face | Noto Sans Arabic Medium | GNU Unifont 15.1.05 |
+| Em | 21 px | 16 px cell, drawn 1:1 |
+| Stroke | 2 px | 1 px |
+| Line box | 25 px | 26 px |
+| Rows a page | 3 | 3 |
+| Characters a line | 30 | 33 |
+| Glyph data | 3,871 B | 1,103 B |
+
+Unifont is a real pixel design and covers all 141 presentation forms, so nothing was
+hand-drawn; the two sample lines use 34 of them. Its space had to be narrowed from the
+font's 8 px cell to 5 px, which `make_arabic_font.py --space-advance` now does.
+
+It is dual licensed SIL OFL 1.1 and GPLv2+ with the font embedding exception, so it can ship
+the same way the other faces do. The font file is not in the repo; fetch it with
+`https://unifoundry.com/pub/unifont/unifont-15.1.05/font-builds/unifont-15.1.05.otf`.

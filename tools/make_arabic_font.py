@@ -56,6 +56,8 @@ def main():
                     help="ink cutoff 0-255; lower is thinner, higher is fatter")
     ap.add_argument("--line-extra", type=int, default=3,
                     help="pixels added under the tallest glyph, to let lines breathe")
+    ap.add_argument("--space-advance", type=int, default=0,
+                    help="override the advance of U+0020; a monospaced cell face pads it too wide")
     ap.add_argument("--name", default="Noto Sans Arabic Medium 21 px",
                     help="face name written into the header")
     args = ap.parse_args()
@@ -73,6 +75,8 @@ def main():
             continue
         if adv <= 0:
             continue
+        if cp == 0x20 and args.space_advance:
+            adv = args.space_advance
         img = Image.new("L", (adv + 2, line_h + 2), 255)
         ImageDraw.Draw(img).text((1, 1), ch, font=font, fill=0)
         # Ink as 255, background as 0, so getbbox() finds the ink and not the
