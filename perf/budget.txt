@@ -1,0 +1,11 @@
+# Performance budget. CI fails if a measured number crosses one of these.
+# The benchmark deliberately runs on the densest screen in the build (a full
+# page of answer text), so these are worst-case numbers, not a quiet home
+# screen. Raise a limit only with a diff that says why.
+# name=limit:unit:why
+keystroke_bytes=3500:B:one key press must not push more than 3.5 KB over SPI
+keystroke_spi_ms=0.80:ms:at 40 MHz that is under a millisecond of wire time
+full_frame_bytes=55000:B:whole-screen repaint of a text page, worst case
+full_frame_spi_ms=11.0:ms:still under one frame at 90 Hz
+render_us=150:us:host render cost per frame; the device is the real limit
+flash_bytes=1700000:B:the app slot is 1966080 B, so this keeps 13% in reserve

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../firmware/ai_calculator/src/bootguard.h"
 #include "../firmware/ai_calculator/src/eval.h"
 #include "../firmware/ai_calculator/src/jsoncap.h"
 #include "../firmware/ai_calculator/src/textwrap.h"
@@ -213,6 +214,17 @@ int main() {
     jsonCapture(nul, (int)strlen(nul), caps, 1);
     CHECK(strlen(text) == 0);
   }
+
+
+  // Boot guard: an update that never becomes healthy gets rolled back, and an
+  // ordinary boot never does.
+  CHECK(bootGuardDecide(1, false) == BootAction::kContinue);
+  CHECK(bootGuardDecide(99, false) == BootAction::kContinue);
+  CHECK(bootGuardDecide(1, true) == BootAction::kContinue);
+  CHECK(bootGuardDecide(3, true) == BootAction::kContinue);
+  CHECK(bootGuardDecide(4, true) == BootAction::kRollback);
+  CHECK(bootGuardDecide(5, true, 10) == BootAction::kContinue);
+  CHECK(bootGuardDecide(11, true, 10) == BootAction::kRollback);
 
   printf("\n%d passed, %d failed\n", g_pass, g_fail);
   return g_fail == 0 ? 0 : 1;

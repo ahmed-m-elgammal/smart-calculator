@@ -56,6 +56,6 @@ static const Key kButtonKeys[kButtonCount] = {Key::kAI, Key::kDel, Key::kUp, Key
 #define CALC_NTP_2 "time.google.com"
 
 // ---------------------------------------------------------------- firmware ---
-#define CALC_VERSION "1.0.0"
+#define CALC_VERSION "1.1.0"
 
 }  // namespace calc

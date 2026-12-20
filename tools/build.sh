@@ -6,7 +6,12 @@ cd "$(dirname "$0")/.."
 SRC=firmware/ai_calculator/src
 COMMON="$SRC/app.cpp $SRC/canvas.cpp $SRC/eval.cpp $SRC/textwrap.cpp \
         $SRC/keypad.cpp $SRC/keys.cpp $SRC/model.cpp $SRC/providers.cpp \
-        $SRC/jsoncap.cpp $SRC/config_store.cpp"
+        $SRC/jsoncap.cpp $SRC/config_store.cpp $SRC/ota.cpp"
+
+# Two app slots, so an update writes the one that is not running. min_spiffs is
+# the layout that leaves the most room for a 1.15 MB image on a 4 MB board:
+# 1.875 MB per slot, 128 KB SPIFFS (unused), 64 KB coredump.
+FQBN="esp32:esp32:esp32:PartitionScheme=min_spiffs"
 
 host() {
   mkdir -p build/frames
@@ -31,7 +36,7 @@ esp32() {
   arduino-cli core install esp32:esp32@4.0.0 \
       --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
   mkdir -p build/esp32
-  arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build/esp32 firmware/ai_calculator
+  arduino-cli compile --fqbn "$FQBN" --output-dir build/esp32 firmware/ai_calculator
   echo "esp32 build ok: build/esp32/ai_calculator.ino.bin"
 }
 

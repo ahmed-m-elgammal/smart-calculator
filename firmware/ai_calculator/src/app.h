@@ -27,6 +27,16 @@ class App {
   bool saveConfig();
 
   Screen screen() const { return screen_; }
+
+  // OTA: the boot splash doubles as the progress display, so an update adds no
+  // new screen. -1 means "not updating".
+  void setOtaProgress(int pct) { otaProgress_ = pct; dirty_ = true; }
+  void requestOtaCheck() { otaCheck_ = true; }
+  bool takeOtaCheck() {
+    bool v = otaCheck_;
+    otaCheck_ = false;
+    return v;
+  }
   void setScreen(Screen s);
 
  private:
@@ -55,6 +65,10 @@ class App {
 
   DeviceConfig cfg_;
   Screen screen_ = Screen::kBoot;
+  double mem_ = 0.0;          // M register, the calculator's own memory
+  bool memSet_ = false;
+  int otaProgress_ = -1;
+  bool otaCheck_ = false;
   bool dirty_ = true;
   uint32_t nowMs_ = 0;
   uint32_t screenSince_ = 0;

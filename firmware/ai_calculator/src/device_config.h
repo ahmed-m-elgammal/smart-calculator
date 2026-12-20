@@ -15,6 +15,8 @@ struct DeviceConfig {
   char systemPrompt[192];
   char wifiSsid[33];
   char wifiPass[65];
+  char otaUrl[160];       // manifest URL the device pulls updates from
+  char otaPass[33];       // password for local (ArduinoOTA) updates
   uint16_t maxTokens;     // cap on the answer length
   uint8_t temperature10;  // tenths of a degree, 2 = 0.2
 };

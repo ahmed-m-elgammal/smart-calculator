@@ -22,6 +22,8 @@ void configDefaults(DeviceConfig* cfg) {
   snprintf(cfg->systemPrompt, sizeof(cfg->systemPrompt),
            "You are the assistant inside a pocket calculator. Answer in plain text, no markdown, "
            "at most 60 words, no preamble.");
+  cfg->otaUrl[0] = '\0';
+  cfg->otaPass[0] = '\0';
   cfg->maxTokens = 512;
   cfg->temperature10 = 2;
 #ifdef ARDUINO
@@ -56,6 +58,10 @@ bool configLoad(DeviceConfig* cfg) {
   if (v.length()) snprintf(cfg->wifiSsid, sizeof(cfg->wifiSsid), "%s", v.c_str());
   v = prefs.getString("pass", "");
   if (v.length()) snprintf(cfg->wifiPass, sizeof(cfg->wifiPass), "%s", v.c_str());
+  v = prefs.getString("otaurl", "");
+  if (v.length()) snprintf(cfg->otaUrl, sizeof(cfg->otaUrl), "%s", v.c_str());
+  v = prefs.getString("otapass", "");
+  if (v.length()) snprintf(cfg->otaPass, sizeof(cfg->otaPass), "%s", v.c_str());
   prefs.end();
 
   // First boot: fall back to whatever secrets.h was compiled with.
@@ -79,6 +85,8 @@ bool configSave(const DeviceConfig& cfg) {
   prefs.putUChar("temp", cfg.temperature10);
   prefs.putString("ssid", cfg.wifiSsid);
   prefs.putString("pass", cfg.wifiPass);
+  prefs.putString("otaurl", cfg.otaUrl);
+  prefs.putString("otapass", cfg.otaPass);
   prefs.end();
   return true;
 }
@@ -109,6 +117,8 @@ bool configLoad(DeviceConfig* cfg) {
     else if (!strcmp(k, "temp")) cfg->temperature10 = (uint8_t)atoi(v);
     else if (!strcmp(k, "ssid")) snprintf(cfg->wifiSsid, sizeof(cfg->wifiSsid), "%s", v);
     else if (!strcmp(k, "pass")) snprintf(cfg->wifiPass, sizeof(cfg->wifiPass), "%s", v);
+    else if (!strcmp(k, "otaurl")) snprintf(cfg->otaUrl, sizeof(cfg->otaUrl), "%s", v);
+    else if (!strcmp(k, "otapass")) snprintf(cfg->otaPass, sizeof(cfg->otaPass), "%s", v);
   }
   fclose(f);
   return true;
@@ -117,9 +127,11 @@ bool configLoad(DeviceConfig* cfg) {
 bool configSave(const DeviceConfig& cfg) {
   FILE* f = fopen(kPath, "w");
   if (!f) return false;
-  fprintf(f, "provider=%s\nmodel=%s\nkey=%s\nbase=%s\nmtok=%u\ntemp=%u\nssid=%s\npass=%s\nsys=%s\n",
+  fprintf(f, "provider=%s\nmodel=%s\nkey=%s\nbase=%s\nmtok=%u\ntemp=%u\nssid=%s\npass=%s\nsys=%s\n"
+             "otaurl=%s\notapass=%s\n",
           cfg.provider, cfg.model, cfg.apiKey, cfg.baseUrl, (unsigned)cfg.maxTokens,
-          (unsigned)cfg.temperature10, cfg.wifiSsid, cfg.wifiPass, cfg.systemPrompt);
+          (unsigned)cfg.temperature10, cfg.wifiSsid, cfg.wifiPass, cfg.systemPrompt,
+          cfg.otaUrl, cfg.otaPass);
   fclose(f);
   return true;
 }

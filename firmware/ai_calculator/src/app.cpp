@@ -496,7 +496,9 @@ void App::drawHome(Canvas& c) {
   int y = kBodyTop + 46;
   c.hline(3, y, kWidth - 6, theme::kRule);
   c.text(4, y + 3, angle_ == AngleMode::kDeg ? "DEG" : "RAD", 1, theme::kInkDim);
-  textRight(c, y + 3, hasResult_ ? "up = explain" : "AI = ask", 1, theme::kInkDim);
+  // A real calculator shows nothing here but the memory flag. No hint that
+  // anything else exists.
+  if (memSet_) c.text(40, y + 3, "M", 1, theme::kInk);
 
   if (lastA1_[0]) {
     c.text(4, y + 17, lastA1_, 1, theme::kRule);
@@ -636,9 +638,16 @@ void App::drawSplash(Canvas& c, int filledDots) {
 }
 
 void App::drawBoot(Canvas& c) {
-  uint32_t elapsed = nowMs_ - screenSince_;
-  int dots = (int)((elapsed * 5) / 900);
-  if (dots > 5) dots = 5;
+  int dots;
+  if (otaProgress_ >= 0) {
+    // An update in flight: the same splash, the dots counting it up.
+    dots = (otaProgress_ * 5) / 100;
+    if (dots > 5) dots = 5;
+  } else {
+    uint32_t elapsed = nowMs_ - screenSince_;
+    dots = (int)((elapsed * 5) / 900);
+    if (dots > 5) dots = 5;
+  }
   drawSplash(c, dots);
 }
 

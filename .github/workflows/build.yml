@@ -32,6 +32,8 @@ jobs:
         run: |
           ./build/sim sim/scripts/gallery.txt
           ./tools/frames.sh
+      - name: Performance budget
+        run: ./tools/perf_budget.sh
       - uses: actions/upload-artifact@v4
         with:
           name: frames
@@ -47,10 +49,8 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32@4.0.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-      - name: Compile
-        run: |
-          mkdir -p build/esp32
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build/esp32 firmware/ai_calculator
+      - name: Compile with the two-slot partition table
+        run: ./tools/build.sh esp32
       - uses: actions/upload-artifact@v4
         with:
           name: firmware

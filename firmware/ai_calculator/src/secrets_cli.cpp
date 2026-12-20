@@ -6,7 +6,9 @@
 #include <string.h>
 
 #include "app.h"
+#include "config.h"
 #include "device_config.h"
+#include "ota.h"
 #include "platform.h"
 #include "providers.h"
 
@@ -52,6 +54,10 @@ void apply(App& app, char* line) {
     snprintf(cfg.wifiSsid, sizeof(cfg.wifiSsid), "%s", value);
   } else if (!strcmp(key, "pass")) {
     snprintf(cfg.wifiPass, sizeof(cfg.wifiPass), "%s", value);
+  } else if (!strcmp(key, "otaurl")) {
+    snprintf(cfg.otaUrl, sizeof(cfg.otaUrl), "%s", value);
+  } else if (!strcmp(key, "otapass")) {
+    snprintf(cfg.otaPass, sizeof(cfg.otaPass), "%s", value);
   } else {
     changed = false;
     Serial.printf("unknown setting '%s'\n", key);
@@ -72,6 +78,8 @@ void show(App& app) {
   Serial.printf("max tok   %u\n", (unsigned)c.maxTokens);
   Serial.printf("temp      %u.%u\n", c.temperature10 / 10, c.temperature10 % 10);
   Serial.printf("wifi      %s  ssid=%s\n", plat_wifi_status(), c.wifiSsid);
+  Serial.printf("ota url   %s\n", c.otaUrl[0] ? c.otaUrl : "(unset)");
+  Serial.printf("ota pass  %s\n", c.otaPass[0] ? "set" : "unset");
 }
 
 void help() {
@@ -79,7 +87,8 @@ void help() {
   Serial.println("model=<slug>   key=<api key>   base=<https://host/prefix>");
   Serial.println("mtok=<n>  temp=<0-9>  sys=<system prompt>");
   Serial.println("ssid=<wifi>  pass=<wifi password>   (reboot after changing wifi)");
-  Serial.println("show | wifi | reboot");
+  Serial.println("otaurl=<https://.../manifest.json>  otapass=<local ota password>");
+  Serial.println("show | wifi | reboot | ota | otacheck");
 }
 
 }  // namespace
@@ -104,6 +113,15 @@ void cli_poll(App& app) {
       Serial.printf("wifi: %s  rssi %d\n", plat_wifi_status(), plat_wifi_rssi());
     } else if (!strcmp(g_line, "reboot")) {
       ESP.restart();
+    } else if (!strcmp(g_line, "ota")) {
+      Serial.printf("local ota: %s  running %s (%s)  version %s\n", otaLocalStatus(),
+                    otaRunningPartition(), otaBootState(), CALC_VERSION);
+    } else if (!strcmp(g_line, "otacheck")) {
+      if (!app.config().otaUrl[0]) {
+        Serial.println("no otaurl set");
+      } else {
+        app.requestOtaCheck();
+      }
     } else {
       apply(app, g_line);
     }
