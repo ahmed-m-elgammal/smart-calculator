@@ -10,7 +10,7 @@
 #include "canvas.h"
 #include "config.h"
 #include "platform.h"
-#include "secrets.h"
+#include "secrets_defaults.h"
 
 namespace calc {
 namespace {

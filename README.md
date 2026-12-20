@@ -47,8 +47,9 @@ what you see is the panel's real framebuffer, not a mock-up.
 
 ## Run it on the board
 
-1. Copy `firmware/ai_calculator/secrets.example.h` to `secrets.h` and fill in
-   WiFi. (Or leave it blank and set `ssid=` / `pass=` over serial.)
+1. Optional: copy `firmware/ai_calculator/secrets.example.h` to `secrets.h` and
+   fill in WiFi. The build works without it - a fresh clone compiles, and you
+   can set `ssid=` / `pass=` / `key=` over the serial console instead.
 2. `./tools/build.sh esp32` then flash `build/esp32/ai_calculator.ino.bin`.
 3. Wire it as `docs/hardware.md` says: ILI9341 on SPI, the calculator's own
    matrix into the ESP32, and the 320x111 strip aligned behind the window.

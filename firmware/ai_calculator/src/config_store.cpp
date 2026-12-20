@@ -7,7 +7,7 @@
 
 #ifdef ARDUINO
 #include <Preferences.h>
-#include "secrets.h"
+#include "secrets_defaults.h"
 #endif
 
 namespace calc {
