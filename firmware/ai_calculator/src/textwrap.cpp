@@ -1,5 +1,7 @@
 #include "textwrap.h"
 
+#include "arabic.h"
+
 #include <string.h>
 
 namespace calc {
@@ -99,6 +101,20 @@ void sanitize(const char* in, char* out, int outSize) {
     if (cp == '\r') continue;
     if (cp == '\t') cp = ' ';
     if (cp < 0x20 && cp != '\n') continue;
+
+    // Arabic reaches the renderer intact. The ASCII font would print it as
+    // "?" and the Arabic path in the app shapes and draws it, so the code
+    // point has to survive this pass.
+    if ((cp >= 0x0600 && cp <= 0x06FF) || (cp >= 0xFE70 && cp <= 0xFEFC)) {
+      char enc[4];
+      int n = utf8Encode(cp, enc);
+      if (o + n < outSize - 1) {
+        memcpy(out + o, enc, (size_t)n);
+        o += n;
+        atLineStart = false;
+      }
+      continue;
+    }
 
     char c = mapCodepoint(cp);
 

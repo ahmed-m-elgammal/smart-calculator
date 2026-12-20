@@ -75,10 +75,6 @@ const Letter* find(uint32_t cp) {
 // Letters that must not be split from the previous one when reversing.
 bool isMark(uint32_t cp) { return cp >= 0x064B && cp <= 0x065F; }  // harakat
 
-bool isLatinOrDigit(uint32_t cp) {
-  return (cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z') ||
-         cp == '.' || cp == ',' || cp == ':' || cp == '%' || cp == '/' || cp == '-' || cp == '+';
-}
 
 bool isMirrored(uint32_t cp) {
   return cp == '(' || cp == ')' || cp == '[' || cp == ']' || cp == '{' || cp == '}' ||
@@ -274,6 +270,14 @@ int utf8Encode(uint32_t cp, char* out) {
   out[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
   out[3] = (char)(0x80 | (cp & 0x3F));
   return 4;
+}
+
+int arabicVisualFrom(const uint32_t* logical, int len, uint32_t* out, int outMax) {
+  uint32_t shaped[512];
+  if (len > 512) len = 512;
+  int sn = shapeArabic(logical, len, shaped, 512);
+  if (sn < 0) return -1;
+  return layoutRtl(shaped, sn, out, outMax);
 }
 
 int arabicVisual(const char* utf8, uint32_t* out, int outMax) {

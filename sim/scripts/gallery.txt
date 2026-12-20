@@ -146,3 +146,19 @@ wait 50
 shot 18-memory
 key ac
 bench type
+
+provider gemini
+screen boot
+wait 700
+key ac
+key 1
+key 2
+key eq
+fixture arabic-long
+key eq
+wait 100
+state
+shot 21-arabic-long
+key down
+wait 50
+shot 22-arabic-long-p2

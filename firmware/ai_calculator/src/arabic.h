@@ -43,6 +43,10 @@ int layoutRtl(const uint32_t* logical, int len, uint32_t* visual, int outMax);
 // -1 when the output buffer is too small.
 int arabicVisual(const char* utf8, uint32_t* out, int outMax);
 
+// The same, when the caller already has logical code points (the renderer
+// works one paragraph at a time).
+int arabicVisualFrom(const uint32_t* logical, int len, uint32_t* out, int outMax);
+
 // UTF-8 helpers, used by the renderer and the tests.
 int utf8Decode(const char* s, uint32_t* cp);  // bytes consumed, 0 at end
 int utf8Encode(uint32_t cp, char* out);       // bytes written

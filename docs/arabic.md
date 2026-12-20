@@ -79,3 +79,25 @@ Stated plainly, because this is not finished:
    320x111 strip is unverified. That is the gate before this can be called done.
 5. **Glyph mirroring for brackets** inside Arabic runs, and Arabic-Indic digits
    (٠١٢٣) as an option.
+
+## Drawing and paging (measured)
+
+The answer panel draws Arabic itself, not through the Latin 6x8 cell grid, because a
+cell grid cannot join letters. `arabic_draw.cpp` lays the shaped run out on the real
+pixel width of the body (312 px) and blits each presentation-form glyph from the baked
+`arabic_font` table.
+
+| | Latin | Arabic |
+|---|---|---|
+| Face | 6x8, 2x (12x16) | Amiri 15 px, baked, 141 glyphs, 2,114 B |
+| Line box | 16 px | 19 px |
+| Rows per page | 9 | 4 |
+| Chars per line (measured) | ~39 | ~55 |
+
+Frames: `docs/images/answer-arabic.png` (short answer), `docs/images/answer-arabic-long.png`
+(275 characters, 4 lines, one page).
+
+The face is baked from Amiri with the ink threshold at 190/255 rather than 128: Amiri is a
+thin naskh and at a 128 threshold most stems at LCD size fall in the grey band and drop
+out, which reads as fragments. No dilation is applied, because one pixel of growth on a
+15 px face closes the counters.

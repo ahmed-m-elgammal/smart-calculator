@@ -15,7 +15,7 @@ import argparse
 import os
 import urllib.request
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT_URL = "https://github.com/aliftype/amiri/releases/download/1.000/Amiri-1.000.zip"
 OUT = "firmware/ai_calculator/src/arabic_font.h"
@@ -57,7 +57,10 @@ def main():
         ImageDraw.Draw(img).text((1, 1), ch, font=font, fill=0)
         # Ink as 255, background as 0, so getbbox() finds the ink and not the
         # page.
-        mask = img.point(lambda v: 255 if v < 128 else 0)
+        # Amiri is a thin naskh: at LCD sizes most stems fall between 128 and
+        # 210 grey, so a 128 threshold drops half of every letter and the text
+        # reads as fragments. Take the grey, then thicken by one pixel.
+        mask = img.point(lambda v: 255 if v < 190 else 0)
         bbox = mask.getbbox()
         if not bbox:
             continue
@@ -83,7 +86,7 @@ def main():
         f.write("#pragma once\n#include <stdint.h>\n\n")
         f.write("namespace calc {\nnamespace arabic_font {\n\n")
         f.write("constexpr int kSize = %d;\n" % args.size)
-        f.write("constexpr int kLineHeight = %d;\n" % line_h)
+        f.write("constexpr int kLineHeight = %d;\n" % (max(g[2] for g in glyphs) + 1))
         f.write("constexpr int kGlyphCount = %d;\n\n" % len(glyphs))
 
         offset = 0

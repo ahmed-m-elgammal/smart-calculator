@@ -6,6 +6,8 @@
 
 #include "assets.h"
 #include "config.h"
+#include "arabic_draw.h"
+#include "arabic_font.h"
 #include "fraction.h"
 #include "platform.h"
 #include "providers.h"
@@ -456,6 +458,16 @@ void App::handleSettings(Key k, bool longPress) {
   }
 }
 
+namespace {
+ArabicLines g_arabic;
+bool g_arabicValid = false;
+// The panel is 111 px tall: the status rule, the hint bar and the pad leave 89
+// for text, which is 6 lines at the Arabic line box of 13 px against 9 at the
+// Latin one.
+constexpr int kArabicRows =
+    (kBodyBottom - kBodyTop - kBodyPadTop) / arabic_font::kLineHeight;
+}  // namespace
+
 void App::finishThinking() {
   const ModelOutcome& o = modelOutcome();
   outcome_.error = o.error;
@@ -466,6 +478,7 @@ void App::finishThinking() {
 
   if (o.state == ModelState::kDone) {
     wrapText(o.text, kTextCols, &lines_);
+    g_arabicValid = hasArabic(o.text) && arabicLayout(o.text, kWidth - 8, &g_arabic) >= 0;
     if (o.truncated && lines_.count < kMaxLines) {
       // Say so on the page rather than letting the answer look complete.
       snprintf(lines_.line[lines_.count], kMaxLineLen, "[stopped at max_tokens]");
@@ -473,7 +486,11 @@ void App::finishThinking() {
     }
     snprintf(lastA1_, sizeof(lastA1_), "%.43s", lines_.count > 0 ? lines_.line[0] : "");
     snprintf(lastA2_, sizeof(lastA2_), "%.43s", lines_.count > 1 ? lines_.line[1] : "");
-    pages_ = (lines_.count + kBodyRows - 1) / kBodyRows;
+    if (g_arabicValid) {
+      pages_ = (g_arabic.count + kArabicRows - 1) / kArabicRows;
+    } else {
+      pages_ = (lines_.count + kBodyRows - 1) / kBodyRows;
+    }
     if (pages_ < 1) pages_ = 1;
     page_ = 0;
     setScreen(Screen::kAnswer);
@@ -624,6 +641,25 @@ void App::drawThinking(Canvas& c) {
 
 void App::drawAnswer(Canvas& c) {
   c.fillRect(0, kBodyTop, kWidth, kHeight - kBodyTop, theme::kPaper);
+
+  if (g_arabicValid) {
+    int first = page_ * kArabicRows;
+    for (int i = 0; i < kArabicRows; ++i) {
+      int idx = first + i;
+      if (idx >= g_arabic.count) break;
+      int w = arabicLineWidth(g_arabic, idx);
+      int x = kWidth - 4 - w;
+      if (x < 4) x = 4;
+      arabicDrawLine(c, x, kBodyTop + kBodyPadTop + i * arabic_font::kLineHeight, g_arabic, idx,
+                     theme::kInk);
+    }
+    char right[40];
+    snprintf(right, sizeof(right), "%d/%d %lus", page_ + 1, pages_,
+             (unsigned long)(outcome_.elapsedMs / 1000));
+    drawHint(c, outcome_.truncated ? "TRUNCATED at max_tokens" : "up/down page", right,
+             outcome_.truncated ? theme::kError : theme::kInkDim);
+    return;
+  }
 
   int first = page_ * kBodyRows;
   for (int i = 0; i < kBodyRows; ++i) {
