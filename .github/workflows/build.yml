@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The ESP32 core is pinned to the version this firmware was built and verified
+# against on 20 Dec 2026. A newer core can change the SPI/WiFi APIs underneath
+# it, which is exactly the kind of breakage a pinned version prevents.
 jobs:
   host:
     name: host tests and simulator
@@ -38,7 +41,7 @@ jobs:
       - name: Install ESP32 core
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@4.0.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
       - name: Compile
         run: |
           mkdir -p build/esp32

@@ -27,7 +27,8 @@ fuzz() {
 
 esp32() {
   # arduino-cli is the only build dependency. Install: https://arduino.github.io/arduino-cli/
-  arduino-cli core install esp32:esp32 \
+  # Pinned: 4.0.0 is the core this firmware was built against.
+  arduino-cli core install esp32:esp32@4.0.0 \
       --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
   mkdir -p build/esp32
   arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build/esp32 firmware/ai_calculator
