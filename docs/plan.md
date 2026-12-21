@@ -101,6 +101,11 @@ Notes on the list:
 
 ## 4. Fit: the only part that can actually stop the build
 
+> **Superseded in part by [`board-brief.md`](board-brief.md).** The panel goes
+> *above* the window, behind the solar cell, not below it into the key rows: the
+> glass ends about 1 mm above the first key row. The numbers are in section 1 of
+> that file. Everything below still holds for the general fit argument.
+
 ### 4.1 The donor's dimensions (sourced)
 
 Casio's own catalogue gives the ClassWiz EX family as **11.1 x 77 x 165.5 mm** for the fx-991EX and **13.8 x 77 x 165.5 mm** for the fx-82EX, fx-350EX and fx-570EX, all with a **192 x 63 dot** display (<https://www.casio.com/content/dam/casio/global/calculator/scientific-calculators/catalog/Classwiz_EX_Catalog.pdf>). The fx-991ES PLUS 2nd edition is 13.8 x 77 x 161.5 mm (<https://www.casio.com/content/dam/casio/global/calculator/scientific-calculators/catalog/fx-ES_PLUS_2.pdf>).

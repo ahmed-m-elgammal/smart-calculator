@@ -37,7 +37,7 @@ firmware/ai_calculator/   the sketch: .ino + src/ (portable) + hal_esp32.cpp
 sim/                      desktop build of the same sources, plus screenshot scripts
 tests/                    host unit tests (evaluator, wrapping, JSON, keypad)
 wokwi/                    diagram.json, wokwi.toml, prebuilt firmware.bin
-docs/                     plan, architecture, firmware, testing, hardware, status
+docs/                     plan, board-brief, architecture, firmware, testing, hardware, status
 tools/build.sh            build everything
 ```
 
