@@ -3,7 +3,7 @@
 ## The shape of it
 
 ```
-keys ──► Keypad (scan + debounce) ──► App (state machine) ──► Canvas (320x111 RGB565)
+keys ──► Keypad (scan + debounce) ──► App (state machine) ──► Canvas (320x141 RGB565)
                                           │                        │
                                           └──► Model client ──►    │
                                                (provider shape)    ▼
@@ -23,7 +23,7 @@ in a second instead of a flash cycle.
 | File | Owns |
 |---|---|
 | `canvas.*` | framebuffer, primitives, per-row dirty tracking with a row hash |
-| `geometry.h` | the strip: 320x111 px, status bar, body, hint bar |
+| `geometry.h` | the strip: 320x141 px, status bar, body, hint bar |
 | `theme.h` | the LCD-green palette |
 | `font8x8.h` | public-domain 8x8 bitmap font (dhepper/font8x8) |
 | `textwrap.*` | UTF-8 to ASCII, markdown stripping, greedy wrap, pagination |
@@ -41,7 +41,7 @@ in a second instead of a flash cycle.
 
 | Item | Bytes | Where |
 |---|---|---|
-| Framebuffer 320x111x2 | 71,040 | heap, allocated at first use |
+| Framebuffer 320x141x2 | 90,240 | heap, allocated at first use |
 | Answer line store (96 x 44) | 4,224 | .bss |
 | Response body | 8,192 | heap, during a request only |
 | JSON capture buffer | 4,096 | heap, first parse |

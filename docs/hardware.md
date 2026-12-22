@@ -35,7 +35,7 @@ membrane actually has, so the simulator and the donor run the same map
 | **R5** | 1 | 2 | 3 | + | - | STO | RCL | S-D |
 | **R6** | 0 | . | % | pow | = | M+ | M- | (spare) |
 
-Rows on GPIO32, 33, 25, 26, 27, 14. Columns on GPIO12, 13, 15, 16, 17, 19, 21,
+Rows on GPIO32, 33, 25, 26, 27, 14. Columns on GPIO12, 13, 15, 16, 17, 4, 21,
 22. There are no separate buttons: every key is in the matrix.
 
 ### Every pin the firmware uses, and what constrains it
@@ -50,10 +50,11 @@ Rows on GPIO32, 33, 25, 26, 27, 14. Columns on GPIO12, 13, 15, 16, 17, 19, 21,
 | GPIO25, 26 | out | keypad rows 3-4 | none, but both are also DAC pins: do not use them for analogue output at the same time |
 | GPIO27, 14 | out | keypad rows 5-6 | none |
 | GPIO12 | in | keypad column 1 | **strapping pin** (MTDI): must be low at boot. A key held on that column during reset pulls it high and the board may not boot. Do not hold a key while powering on |
+| GPIO4 | in | keypad column 6 | none. This column was on GPIO19, which is USB D- on the S3 and is needed for native USB on the replacement board |
 | GPIO15 | in | keypad column 3 | **strapping pin**: must be high at boot, which the pull-up gives it |
 | GPIO13 | in | keypad column 4 | none |
 | GPIO34 | in | battery sense | **input-only**, no pull-up: the 100k/100k divider has to be there |
-| GPIO16, 17, 19, 21, 22 | in | keypad columns 4-8 | GPIO16 and 17 are free on a WROOM DevKit; on a WROVER they are wired to PSRAM, so use a WROOM |
+| GPIO16, 17, 21, 22 | in | keypad columns 5, 6, 8, 9 | GPIO16 and 17 are free on a WROOM DevKit; on a WROVER they are wired to PSRAM, so use a WROOM |
 | GPIO6-11 | — | not used | these are the flash lines. Never connect anything to them |
 
 The four display wires plus two power wires are the whole display side. If the
@@ -102,12 +103,17 @@ hours with the WiFi associated; the panel backlight is the biggest drain.
 
 ## Fit
 
-The window is about 61 x 20 mm. The 2.8" panel's active area is 57.6 mm across
-once rotated, so the visible strip is 320 x 111 px and it fills 94% of the
-window width. The panel is 42.7 mm tall, and the calculator is 11.1 mm thick, so
-the panel body has to go *below* the window, into the space the top key rows
-occupy. Read `docs/plan.md` section 4 before cutting anything: the three ways
-out are a thicker donor, a 2.4" panel, or a 3D-printed back.
+The window is 61 x 25.4 mm, measured on the donor. At the panel's 0.18 mm dot
+pitch that is 320 x 141 visible rows of the 240 the panel has, so `kHeight` is
+141 and the other 99 rows are behind plastic and never drawn. The active area is
+57.6 mm across once rotated, which fills the window width almost exactly.
+
+The panel is 50 mm tall against a 25.4 mm window, so 24.6 mm of it has to go
+somewhere. It goes *up*: pushed to 4 mm from the top of the case, behind the
+solar cell, the active area still covers the whole window and the glass ends at
+about 54 mm, a millimetre above the first key row. It does not go down into the
+key rows. `docs/board-brief.md` section 1 has the arithmetic; `docs/plan.md`
+section 4 still carries the older conclusion and is marked superseded.
 
 Mounting order that worked for other builds: display first (align it against the
 window with the panel powered and showing a test pattern), then the dev board,

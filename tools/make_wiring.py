@@ -86,8 +86,8 @@ box(*DISP[:4], "ILI9341 240x320 SPI", [
     "CS   GPIO%d     DC   GPIO%d" % (CS, DC),
     "MOSI GPIO%d     SCK  GPIO%d" % (MOSI, SCK),
     "MISO %s" % ("GPIO%d" % MISO if MISO >= 0 else "not connected"),
-    "The panel shows rows 0-110 only: the",
-    "window is 320 x 111, not the full 320 x 240.",
+    "The panel shows rows 0-140 only: the",
+    "window is 320 x 141, not the full 320 x 240.",
 ], C_CTRL)
 
 # ---- keypad, bottom right ------------------------------------------------

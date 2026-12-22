@@ -2,12 +2,12 @@
 
 A pocket scientific calculator whose LCD window is really a small computer. The
 shell, the keys and the weight are a real calculator; behind the glass an ESP32
-draws a chat terminal on a 320x111 strip of a 2.8" TFT and answers questions
+draws a chat terminal on a 320x141 strip of a 2.8" TFT and answers questions
 through whichever model API you point it at.
 
 ## What it looks like
 
-The target is a Casio fx-991EX-class shell with a 320x111 LCD window. Everything
+The target is a Casio fx-991ES PLUS shell with a 320x141 LCD window. Everything
 below the first photo is the firmware's own framebuffer, captured by the desktop
 build, not a mock-up.
 
@@ -70,7 +70,7 @@ what you see is the panel's real framebuffer, not a mock-up.
    can set `ssid=` / `pass=` / `key=` over the serial console instead.
 2. `./tools/build.sh esp32` then flash `build/esp32/ai_calculator.ino.bin`.
 3. Wire it as `docs/hardware.md` says: ILI9341 on SPI, the calculator's own
-   matrix into the ESP32, and the 320x111 strip aligned behind the window.
+   matrix into the ESP32, and the 320x141 strip aligned behind the window.
 
 ## Changing provider without reflashing
 

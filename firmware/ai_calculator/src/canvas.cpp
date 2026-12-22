@@ -7,7 +7,7 @@
 
 namespace calc {
 namespace {
-// One framebuffer for the whole firmware: 320 * 111 * 2 = 71,040 bytes.
+// One framebuffer for the whole firmware: 320 * 141 * 2 = 90,240 bytes.
 // It is taken from the heap at first use rather than reserved in .bss, because
 // the ESP32's static DRAM segment is also carrying the WiFi stack and the
 // linker runs out of room long before the runtime heap does.

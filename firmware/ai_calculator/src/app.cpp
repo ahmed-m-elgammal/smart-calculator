@@ -461,9 +461,10 @@ void App::handleSettings(Key k, bool longPress) {
 namespace {
 ArabicLines g_arabic;
 bool g_arabicValid = false;
-// The panel is 111 px tall: the status rule, the hint bar and the pad leave 89
-// for text, which is 6 lines at the Arabic line box of 13 px against 9 at the
-// Latin one.
+// The panel is 141 px tall: the status rule, the hint bar and the pad leave 116
+// for text, which is 4 lines at the Arabic line box of 27 px against 12 at the
+// Latin one of 9 px. The taller crop bought one Arabic line and three Latin
+// ones; at 111 px it was 3 and 9.
 constexpr int kArabicRows =
     (kBodyBottom - kBodyTop - kBodyPadTop) / arabic_font::kLineHeight;
 }  // namespace
@@ -496,7 +497,7 @@ void App::finishThinking() {
     setScreen(Screen::kAnswer);
   } else {
     wrapText(o.detail[0] ? o.detail : modelErrorText(o.error), kTextCols, &lines_);
-    pages_ = (lines_.count + 2) / 3;
+    pages_ = (lines_.count + (kBodyRows - 3) - 1) / (kBodyRows - 3);
     if (pages_ < 1) pages_ = 1;
     page_ = 0;
     setScreen(Screen::kError);
@@ -684,8 +685,9 @@ void App::drawError(Canvas& c) {
   snprintf(code, sizeof(code), "%s", modelErrorText(outcome_.error));
   textRight(c, kBodyTop + 3, code, 1, theme::kError);
 
-  int first = page_ * 3;
-  for (int i = 0; i < 3; ++i) {
+  constexpr int kErrorRows = kBodyRows - 3;  // the ERROR header takes three
+  int first = page_ * kErrorRows;
+  for (int i = 0; i < kErrorRows; ++i) {
     int idx = first + i;
     if (idx >= lines_.count) break;
     c.text(4, kBodyTop + 24 + i * kCharH, lines_.line[idx], 1, theme::kInk);
@@ -710,10 +712,12 @@ void App::drawSettings(Canvas& c) {
   snprintf(rows[6], sizeof(rows[6]), "max tok   %u", (unsigned)cfg_.maxTokens);
   snprintf(rows[7], sizeof(rows[7]), "firmware  v%s", CALC_VERSION);
 
+  // 12 px rows: eight of them fill the 141 px body instead of stopping halfway
+  // down it, which is what a 10 px pitch did on the old 111 px crop.
   for (int i = 0; i < 8; ++i) {
-    int y = kBodyTop + 2 + i * 10;
+    int y = kBodyTop + 2 + i * 12;
     if (i == settingsRow_) {
-      c.fillRect(0, y - 1, kWidth, 10, theme::kHighlight);
+      c.fillRect(0, y - 1, kWidth, 12, theme::kHighlight);
       c.text(2, y, ">", 1, theme::kInk);
     }
     c.text(12, y, rows[i], 1, theme::kInk);
@@ -734,19 +738,22 @@ void App::drawWiring(Canvas& c) {
 void App::drawSplash(Canvas& c, int filledDots) {
   c.fillRect(0, kBodyTop, kWidth, kHeight - kBodyTop, theme::kPaper);
 
+  // The block is 53 px tall, mark top to dots bottom. Centre it in the body so
+  // the splash sits in the middle of whatever crop the window gives us,
+  // instead of hanging from a fixed y that was tuned for a shorter strip.
   const int mx = 70;
-  const int my = 26;
+  const int my = kBodyTop + ((kBodyBottom - kBodyTop) - 53) / 2;
   c.bitmap(mx, my, kMarkW, kMarkH, kMarkBits, theme::kInk);
   c.bitmap(mx + kMarkW + 14, my + 8, kWordW, kWordH, kWordBits, theme::kInk);
 
   // The reference shows a long dash then five round dots under the wordmark.
-  c.fillRect(mx + 54, 76, 14, 3, theme::kInk);
+  c.fillRect(mx + 54, my + 50, 14, 3, theme::kInk);
   for (int i = 0; i < 5; ++i) {
     int dx = mx + 76 + i * 17;
     if (i < filledDots) {
-      c.fillRect(dx, 75, 4, 4, theme::kInk);
+      c.fillRect(dx, my + 49, 4, 4, theme::kInk);
     } else {
-      c.strokeRect(dx, 75, 4, 4, theme::kRule);
+      c.strokeRect(dx, my + 49, 4, 4, theme::kRule);
     }
   }
 }

@@ -76,7 +76,7 @@ Stated plainly, because this is not finished:
 3. **The language setting.** `lang=ar|en` in NVS, with the calculator's own
    screens identical in both (they already are: they use no prose).
 4. **Frames at real size.** Not produced yet, so legibility at 13 px on the
-   320x111 strip is unverified. That is the gate before this can be called done.
+   320x141 strip is unverified. That is the gate before this can be called done.
 5. **Glyph mirroring for brackets** inside Arabic runs, and Arabic-Indic digits
    (٠١٢٣) as an option.
 

@@ -5,7 +5,7 @@
 #include "keys.h"
 
 // ---------------------------------------------------------------- display ---
-// ILI9341 240x320 over SPI, rotated to landscape and cropped to the top 111
+// ILI9341 240x320 over SPI, rotated to landscape and cropped to the top 141
 // rows, which is what fits behind the calculator window.
 #define CALC_PIN_TFT_SCK 18
 #define CALC_PIN_TFT_MOSI 23
@@ -31,7 +31,11 @@ namespace calc {
 #define kKeypadCols 8
 
 static const int kKeypadRowPins[kKeypadRows] = {32, 33, 25, 26, 27, 14};
-static const int kKeypadColPins[kKeypadCols] = {12, 13, 15, 16, 17, 19, 21, 22};
+// Column 6 used to sit on GPIO19. On the ESP32-S3 that is USB D-, and the
+// replacement board takes native USB straight off the module, so the column
+// moved to GPIO4: free on both the classic WROOM and the S3, and not a
+// strapping pin on either.
+static const int kKeypadColPins[kKeypadCols] = {12, 13, 15, 16, 17, 4, 21, 22};
 
 // Direct-wired buttons: none on the 6x8 rig, because every key it has is in
 // the matrix. One slot is kept so the arrays exist.

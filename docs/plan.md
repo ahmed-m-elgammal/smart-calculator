@@ -103,8 +103,9 @@ Notes on the list:
 
 > **Superseded in part by [`board-brief.md`](board-brief.md).** The panel goes
 > *above* the window, behind the solar cell, not below it into the key rows: the
-> glass ends about 1 mm above the first key row. The numbers are in section 1 of
-> that file. Everything below still holds for the general fit argument.
+> glass ends about 1 mm above the first key row, and the visible strip is
+> 320 x 141 px, not 320 x 111. The numbers are in section 1 of that file.
+> Everything else below still holds for the general fit argument.
 
 ### 4.1 The donor's dimensions (sourced)
 

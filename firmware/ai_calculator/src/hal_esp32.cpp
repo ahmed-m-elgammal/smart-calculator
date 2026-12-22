@@ -53,7 +53,7 @@ void setWindow(int x0, int y0, int x1, int y1) {
 }
 
 // The panel is 240x320; rotated it addresses 320 columns by 240 rows, and the
-// calculator window shows the top 111 rows of that.
+// calculator window shows the top 141 rows of that.
 void initPanel() {
   if (CALC_PIN_TFT_RST >= 0) {
     pinMode(CALC_PIN_TFT_RST, OUTPUT);

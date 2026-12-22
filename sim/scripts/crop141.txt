@@ -1,0 +1,110 @@
+# Every screen at the real 320x141 crop, one shot each.
+# Run: ./build/sim sim/scripts/crop141.txt && ./tools/frames.sh
+provider gemini
+screen boot
+wait 700
+state
+shot c1-boot
+key ac
+wait 100
+shot c0-home-empty
+key 2
+key plus
+key 3
+key mul
+key 4
+key eq
+state
+shot c2-home
+key ac
+key 1
+key 2
+key 3
+key 4
+key 5
+key 6
+key eq
+wait 100
+state
+shot c3-ask
+key 4
+key 4
+key 5
+key 5
+key 6
+key 6
+shot c4-ask-typed
+key eq
+wait 100
+state
+shot c5-answer
+key ac
+key 1
+key 2
+key 3
+key 4
+key 5
+key 6
+key eq
+wait 100
+fixture long
+key eq
+wait 150
+state
+shot c6-answer-long-p1
+key down
+wait 50
+shot c7-answer-long-p2
+key ac
+key 1
+key 2
+key 3
+key 4
+key 5
+key 6
+key eq
+wait 100
+fixture arabic-long
+key eq
+wait 150
+state
+shot c8-arabic-p1
+key down
+wait 50
+shot c9-arabic-p2
+key ac
+screen settings
+state
+shot c10-settings
+key ac
+key 1
+key 2
+key 3
+key 4
+key 5
+key 6
+key eq
+wait 100
+http 429
+key eq
+wait 150
+state
+shot c11-error
+key ac
+http ok
+key ac
+key 1
+key 2
+key 3
+key 4
+key 5
+key 6
+key eq
+wait 100
+modelhold on
+key eq
+wait 400
+state
+shot c12-thinking
+modelhold off
+key ac
